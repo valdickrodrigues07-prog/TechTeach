@@ -56,7 +56,7 @@ document.querySelectorAll('[data-game]').forEach(link => {
     const destination = GAME_LINKS[key];
     if (!destination) {
       event.preventDefault();
-      const name = link.textContent.trim().replace(/^Jogar\\s*/, '');
+      const name = link.textContent.trim().replace(/^Jogar\s*/, '');
       showNotice(`${name}: endereço do jogo ainda não conectado.`);
       return;
     }

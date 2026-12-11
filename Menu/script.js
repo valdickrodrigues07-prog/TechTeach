@@ -4,7 +4,7 @@
 const CONFIG = {
   whatsapp: '(11) 96769 6884',
   whatsappTexto: 'Olá! Vim pelo site da Tech Teach e gostaria de saber mais.',
-  email: 'Valprograming07@outlook.com,
+  email: 'valprograming07@outlook.com',
   jogosUrl: ''    // link da página dos jogos
 };
 
