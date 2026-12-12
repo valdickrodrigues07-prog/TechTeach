@@ -16,6 +16,30 @@
 <circle cx="26" cy="22" r="4.5" fill="#fff"/><circle cx="38" cy="22" r="4.5" fill="#fff"/><circle cx="27" cy="23" r="2" fill="#16252d"/><circle cx="37" cy="23" r="2" fill="#16252d"/>
 <path d="M24 28q8-4 16 0q-2 6-8 6t-8-6z" fill="#f5a623"/>
 <rect x="13" y="33" width="38" height="6" rx="3" style="fill:var(--c)"/><rect x="39" y="35" width="6" height="14" rx="3" style="fill:var(--c)"/>
+</symbol>
+<symbol id="tecobot" viewBox="0 0 400 480">
+<ellipse cx="200" cy="455" rx="110" ry="14" fill="#000" opacity=".22"/>
+<rect x="160" y="388" width="26" height="52" rx="13" fill="#c4c9ce"/><rect x="214" y="388" width="26" height="52" rx="13" fill="#c4c9ce"/>
+<ellipse cx="170" cy="442" rx="22" ry="11" fill="#3a3f44"/><ellipse cx="230" cy="442" rx="22" ry="11" fill="#3a3f44"/>
+<path d="M140 300 L86 236" stroke="#c4c9ce" stroke-width="22" stroke-linecap="round" fill="none"/>
+<circle cx="80" cy="228" r="15" fill="#8b9298"/>
+<path d="M262 306 L300 346" stroke="#c4c9ce" stroke-width="22" stroke-linecap="round" fill="none"/>
+<rect x="290" y="330" width="54" height="40" rx="4" fill="#8b9298" transform="rotate(-12 317 350)"/>
+<rect x="315" y="326" width="4" height="44" fill="#2b2f33" transform="rotate(-12 317 350)"/>
+<rect x="128" y="278" width="144" height="122" rx="42" fill="#dfe3e6"/>
+<circle cx="200" cy="336" r="26" fill="#8b9298"/>
+<text x="200" y="344" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" fill="#1f2327">TB</text>
+<rect x="188" y="262" width="24" height="22" fill="#3a3f44"/>
+<rect x="90" y="110" width="220" height="160" rx="34" fill="#dfe3e6"/>
+<rect x="108" y="128" width="184" height="124" rx="22" fill="#1f2327"/>
+<ellipse cx="165" cy="182" rx="14" ry="18" fill="#b7bec4"/><ellipse cx="235" cy="182" rx="14" ry="18" fill="#b7bec4"/>
+<circle cx="170" cy="175" r="4" fill="#fff"/><circle cx="240" cy="175" r="4" fill="#fff"/>
+<path d="M172 216 Q200 238 228 216" stroke="#b7bec4" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M140 84 L140 116 Q200 138 260 116 L260 84 Z" fill="#3a3f44"/>
+<polygon points="200,40 302,72 200,104 98,72" fill="#4a5056" stroke="#8b9298" stroke-width="3"/>
+<circle cx="200" cy="72" r="6" fill="#8b9298"/>
+<path d="M200 72 L286 82 L290 124" stroke="#8b9298" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="283" y="120" width="14" height="22" rx="4" fill="#8b9298"/>
 </symbol></svg>
 
 <header>
@@ -29,7 +53,7 @@
 <div class="hero">
 <div>
 <h1>Aprenda a programar jogando, direto no navegador</h1>
-<p>Cada jogo ensina uma parte de uma linguagem. Em HTML/CSS já são quatro: você digita o código e vê o resultado na hora, com o Tux como guia.</p>
+<p>Cada jogo ensina uma parte de uma linguagem. Em HTML/CSS já são quatro, com o Tux como guia. Em Python, você programa o TecoBot, um chatbot que conversa de verdade.</p>
 <a class="btn" href="#html-css">Jogar Tux Flexbox</a>
 <!-- LOBBY: troque o link abaixo pelo endereço do Lobby dos jogos -->
 <a class="btn lobby" href="https://valdickrodrigues07-prog.github.io/TechTeach/Lobby/" target="_blank" rel="noopener">Lobby</a>
@@ -39,7 +63,7 @@
 <h2>Linguagens</h2>
 <ul class="tr">
 <li><a href="#logica"><b>Lógica</b><span>Tux Lógico: 16 níveis num mapa isométrico, com comandos, funções e repetições. No último, você controla o Tux e o Nolok.</span></a></li>
-<li><a href="#python"><b>Python</b><span>Sem jogos ainda. O primeiro entra aqui quando estiver pronto.</span></a></li>
+<li><a href="#python"><b>Python</b><span>Criando TecoBot: 13 níveis para programar, em Python de verdade, um chatbot que conversa com você.</span></a></li>
 <li><a href="#html-css"><b>HTML/CSS</b><span>Quatro jogos: Tux Flexbox, Tux Grid, Pesca de seletores e Monte o HTML.</span></a></li>
 </ul>
 </section>
@@ -57,11 +81,25 @@
 </section>
 
 <section id="python" hidden>
-<h1>Python</h1>
-<p>Esta trilha ainda não tem jogos. Quando o primeiro estiver pronto, ele aparece aqui.</p>
-<pre class="term" aria-label="Exemplo de código Python">&gt;&gt;&gt; print("Olá, Tux!")
-Olá, Tux!</pre>
-<p><a class="gh" href="#html-css">Jogar Tux Flexbox</a></p>
+<div class="hero tbhero">
+<div>
+<h1>Criando TecoBot</h1>
+<p>Programe, em Python de verdade, um chatbot que conversa com você. Em cada nível você aprende uma parte da lógica: print, variáveis, input, funções, if, dicionários, listas, for e while. No fim, baixe o seu <code>tecobot.py</code> e rode no seu computador.</p>
+</div>
+<svg class="tbbig" viewBox="0 0 400 480" role="img" aria-label="TecoBot, a versão cinza do Teco"><use href="#tecobot"/></svg>
+</div>
+<nav id="tbl" aria-label="Níveis"></nav>
+<div class="say"><svg class="av tbav" id="tbav" viewBox="0 0 400 480" aria-hidden="true"><use href="#tecobot"/></svg>
+<div class="bb"><b id="tbt"></b><p id="tbx"></p></div></div>
+<div class="ed"><pre id="tbn" aria-hidden="true"></pre><textarea id="tbed" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Seu código Python. Tab recua, Esc sai do editor, Ctrl+Enter roda."></textarea></div>
+<div class="row"><button class="btn" id="tbrun">Rodar</button><button class="gh" id="tbdica">Dica</button><button class="gh" id="tbsol" hidden>Ver solução</button><button class="gh" id="tbrs">Código inicial</button><button class="btn" id="tbnx" hidden>Próximo nível</button><button class="btn" id="tbdl" hidden>Baixar tecobot.py</button></div>
+<p id="tbst" role="status" aria-live="polite"></p>
+<pre class="term" id="tbo" aria-label="Saída do programa"></pre>
+<div class="chat">
+<h2><svg class="tbmini" id="tbchav" viewBox="0 0 400 480" aria-hidden="true"><use href="#tecobot"/></svg>Converse com o seu TecoBot<button class="gh" id="tbclr" type="button">Limpar</button></h2>
+<div id="tblog" role="log" aria-live="polite"></div>
+<form id="tbform"><input id="tbin" autocomplete="off" aria-label="Mensagem para o TecoBot"><button class="btn" id="tbsend">Enviar</button></form>
+</div>
 </section>
 
 <section id="html-css" hidden>
@@ -77,8 +115,9 @@ Olá, Tux!</pre>
 <p id="st" role="status" aria-live="polite"></p>
 </section>
 </main>
-<footer>Tech Teach, São Paulo. Learn. Develop. Innovate. O pinguim é um desenho em SVG inspirado no Tux, mascote do Linux (criado por Larry Ewing).</footer>
+<footer>Tech Teach, São Paulo. Learn. Develop. Innovate. O pinguim é um desenho em SVG inspirado no Tux, mascote do Linux (criado por Larry Ewing). O TecoBot é a versão cinza do Teco, mascote da Tech Teach, e o Python roda no navegador com o Pyodide.</footer>
 
 <script src="script.js"></script>
+<script src="tecobot.js"></script>
 </body>
 </html>
