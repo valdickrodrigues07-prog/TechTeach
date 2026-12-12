@@ -8,7 +8,6 @@ const GAME_LINKS = {
 
 const notice = document.getElementById('notice');
 const cards = [...document.querySelectorAll('.game-card')];
-const tiles = [...document.querySelectorAll('.tile')];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 let noticeTimer;
@@ -31,11 +30,7 @@ function showNotice(message) {
   document.getElementById('soon-count').textContent = pad(cards.length - ready);
 })();
 
-/* ---------- Ligação card ↔ cartucho da pilha ---------- */
-function highlightTile(key) {
-  tiles.forEach(tile => tile.classList.toggle('active', tile.dataset.tile === key));
-}
-
+/* ---------- Seleção de cards ---------- */
 function selectCard(card, { scroll = false } = {}) {
   cards.forEach(item => {
     const active = item === card;
@@ -43,7 +38,6 @@ function selectCard(card, { scroll = false } = {}) {
     item.setAttribute('aria-pressed', String(active));
   });
   selectedCard = card;
-  highlightTile(card.dataset.card);
   if (scroll) card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   const title = card.querySelector('h3')?.textContent || 'jogo';
   showNotice(`${title} selecionado. Use o botão para entrar.`);
@@ -54,18 +48,8 @@ function clearSelection() {
   selectedCard.classList.remove('selected');
   selectedCard.setAttribute('aria-pressed', 'false');
   selectedCard = null;
-  highlightTile(null);
   showNotice('Seleção removida.');
 }
-
-tiles.forEach(tile => {
-  tile.addEventListener('click', () => {
-    const card = cards.find(c => c.dataset.card === tile.dataset.tile);
-    if (card) selectCard(card, { scroll: true });
-  });
-  tile.addEventListener('mouseenter', () => highlightTile(tile.dataset.tile));
-  tile.addEventListener('mouseleave', () => highlightTile(selectedCard?.dataset.card ?? null));
-});
 
 /* ---------- Cards: seleção, inclinação 3D e brilho ---------- */
 cards.forEach(card => {
@@ -82,8 +66,6 @@ cards.forEach(card => {
       selectCard(card);
     }
   });
-
-  card.addEventListener('pointerenter', () => highlightTile(card.dataset.card));
 
   // No máximo um cálculo por quadro: lê a posição antes de escrever estilos,
   // evitando recálculo de layout forçado a cada evento do mouse.
@@ -113,7 +95,6 @@ cards.forEach(card => {
     card.classList.remove('tilting');
     card.style.setProperty('--rx', '0deg');
     card.style.setProperty('--ry', '0deg');
-    highlightTile(selectedCard?.dataset.card ?? null);
   });
 });
 
@@ -158,10 +139,10 @@ document.addEventListener('keydown', event => {
 });
 
 /* ---------- Paralaxe do cenário com o mouse ---------- */
-// As variáveis vão só no cenário e na pilha (quem as usa), não no <html>:
+// As variáveis vão só no cenário (quem as usa), não no <html>:
 // assim cada movimento não obriga o navegador a recalcular a página toda.
 if (finePointer && !reduceMotion) {
-  const parallaxTargets = [document.querySelector('.scene'), document.getElementById('stack')].filter(Boolean);
+  const parallaxTargets = [document.querySelector('.scene')].filter(Boolean);
   let frame = null;
   let lastX = 0, lastY = 0;
   window.addEventListener('pointermove', event => {
