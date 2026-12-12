@@ -6,7 +6,6 @@ const GAME_LINKS = {
   farheavens: ""
 };
 
-const root = document.documentElement;
 const notice = document.getElementById('notice');
 const cards = [...document.querySelectorAll('.game-card')];
 const tiles = [...document.querySelectorAll('.tile')];
@@ -86,21 +85,31 @@ cards.forEach(card => {
 
   card.addEventListener('pointerenter', () => highlightTile(card.dataset.card));
 
+  // No máximo um cálculo por quadro: lê a posição antes de escrever estilos,
+  // evitando recálculo de layout forçado a cada evento do mouse.
+  let frame = null;
+  let lastEvent = null;
   card.addEventListener('pointermove', event => {
-    const rect = card.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    card.style.setProperty('--pointer-x', `${x}px`);
-    card.style.setProperty('--pointer-y', `${y}px`);
-    if (reduceMotion || !finePointer) return;
-    const px = x / rect.width - 0.5;
-    const py = y / rect.height - 0.5;
-    card.style.setProperty('--ry', `${(px * 14).toFixed(2)}deg`);
-    card.style.setProperty('--rx', `${(-py * 12).toFixed(2)}deg`);
-    card.classList.add('tilting');
+    lastEvent = event;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const rect = card.getBoundingClientRect();
+      const x = lastEvent.clientX - rect.left;
+      const y = lastEvent.clientY - rect.top;
+      card.style.setProperty('--pointer-x', `${x.toFixed(0)}px`);
+      card.style.setProperty('--pointer-y', `${y.toFixed(0)}px`);
+      if (reduceMotion || !finePointer) return;
+      const px = x / rect.width - 0.5;
+      const py = y / rect.height - 0.5;
+      card.style.setProperty('--ry', `${(px * 14).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${(-py * 12).toFixed(2)}deg`);
+      card.classList.add('tilting');
+    });
   });
 
   card.addEventListener('pointerleave', () => {
+    if (frame) { cancelAnimationFrame(frame); frame = null; }
     card.classList.remove('tilting');
     card.style.setProperty('--rx', '0deg');
     card.style.setProperty('--ry', '0deg');
@@ -149,16 +158,26 @@ document.addEventListener('keydown', event => {
 });
 
 /* ---------- Paralaxe do cenário com o mouse ---------- */
+// As variáveis vão só no cenário e na pilha (quem as usa), não no <html>:
+// assim cada movimento não obriga o navegador a recalcular a página toda.
 if (finePointer && !reduceMotion) {
+  const parallaxTargets = [document.querySelector('.scene'), document.getElementById('stack')].filter(Boolean);
   let frame = null;
+  let lastX = 0, lastY = 0;
   window.addEventListener('pointermove', event => {
+    lastX = event.clientX;
+    lastY = event.clientY;
     if (frame) return;
     frame = requestAnimationFrame(() => {
-      root.style.setProperty('--mx', ((event.clientX / innerWidth) * 2 - 1).toFixed(3));
-      root.style.setProperty('--my', ((event.clientY / innerHeight) * 2 - 1).toFixed(3));
+      const mx = ((lastX / innerWidth) * 2 - 1).toFixed(2);
+      const my = ((lastY / innerHeight) * 2 - 1).toFixed(2);
+      parallaxTargets.forEach(el => {
+        el.style.setProperty('--mx', mx);
+        el.style.setProperty('--my', my);
+      });
       frame = null;
     });
-  });
+  }, { passive: true });
 }
 
 /* ---------- Palavra digitada no hero ---------- */

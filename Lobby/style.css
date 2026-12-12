@@ -47,9 +47,11 @@ a { color: inherit; }
 /* ---------- Cenário de fundo com profundidade ---------- */
 .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .orb {
-  position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55;
+  /* o degradê radial já é suave: sem filter: blur, que custava caro a cada movimento */
+  position: absolute; border-radius: 50%; opacity: .55;
   transform: translate(calc(var(--mx) * var(--d) * 1px), calc(var(--my) * var(--d) * 1px));
   transition: transform .6s cubic-bezier(.2,.7,.2,1);
+  will-change: transform;
 }
 .orb-a { --d: 40; width: 380px; height: 380px; left: -120px; top: 8%; background: radial-gradient(circle, rgba(198,154,255,.55), transparent 70%); }
 .orb-b { --d: -60; width: 300px; height: 300px; right: -80px; top: 38%; background: radial-gradient(circle, rgba(125,213,196,.32), transparent 70%); }
@@ -68,21 +70,27 @@ a { color: inherit; }
   transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -14px));
   transition: transform .8s cubic-bezier(.2,.7,.2,1);
   animation: twinkle 5s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
 .floor {
-  position: absolute; left: -50%; right: -50%; bottom: -10vh; height: 60vh;
-  background-image:
-    linear-gradient(rgba(198,154,255,.28) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(198,154,255,.28) 1px, transparent 1px);
-  background-size: 64px 64px;
+  position: absolute; left: -50%; right: -50%; bottom: -10vh; height: 60vh; overflow: hidden;
   transform: perspective(420px) rotateX(62deg);
   transform-origin: center top;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
           mask-image: linear-gradient(to bottom, transparent, #000 45%);
   opacity: .35;
-  animation: floor-run 3.2s linear infinite;
 }
-@keyframes floor-run { to { background-position: 0 64px, 0 0; } }
+/* a grade anda por transform (GPU) em vez de background-position (repintura a cada quadro) */
+.floor::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -64px; bottom: 0;
+  background-image:
+    linear-gradient(rgba(198,154,255,.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(198,154,255,.28) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: floor-run 3.2s linear infinite;
+  will-change: transform;
+}
+@keyframes floor-run { to { transform: translateY(64px); } }
 @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
 
 .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; position: relative; z-index: 1; }
@@ -123,8 +131,9 @@ a { color: inherit; }
 }
 .intro { max-width: 640px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--purple); font: 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(125,213,196,.6); animation: pulse 1.8s ease-out infinite; }
-@keyframes pulse { to { box-shadow: 0 0 0 10px rgba(125,213,196,0); } }
+.pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+.pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(125,213,196,.6); animation: pulse 1.8s ease-out infinite; }
+@keyframes pulse { to { transform: scale(3.5); opacity: 0; } }
 h1 {
   margin: 16px 0 16px; max-width: 680px;
   font-size: clamp(42px, 7vw, 80px); line-height: .94; letter-spacing: -.055em; font-weight: 800;
@@ -139,7 +148,7 @@ h1 span {
 .typer {
   display: inline-flex; align-items: center; gap: 10px; margin-top: 22px;
   padding: 10px 14px; border: 1px solid var(--panel-line); border-radius: 9px;
-  background: rgba(33,20,49,.7); backdrop-filter: blur(6px);
+  background: rgba(33,20,49,.88);
   box-shadow: 4px 4px 0 rgba(13,8,19,.35);
   font: 13px var(--mono);
 }
@@ -416,8 +425,8 @@ kbd {
 .cloud-launch .btn-top { animation: cloud-bob 3.2s ease-in-out infinite; }
 .cloud-launch:hover .btn-top { animation: none; }
 @keyframes cloud-bob { 50% { translate: 0 -3px; } }
-.eye { transform-origin: center; animation: blink 4s infinite; }
-@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.eye { transform-origin: center; animation: eye-blink 4s infinite; }
+@keyframes eye-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 .cloud-launch:hover .eye { transform: scaleY(.25); animation: none; }
 .mouth { transform-origin: center; transition: transform .2s ease; }
 .cloud-launch:hover .mouth { transform: scale(1.35, 1.6); }
