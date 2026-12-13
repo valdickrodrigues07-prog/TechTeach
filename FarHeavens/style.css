@@ -393,6 +393,29 @@ input.err { border-color: var(--coral); animation: shake .3s 2; }
 .tokens button { background: var(--sky); }
 .built button:disabled, .tokens button:disabled { cursor: default; }
 
+/* Teco World: níveis */
+.levels .chip.lvl small { margin-left: 4px; padding: 0 5px; border-radius: 4px; background: #ffffff1f; opacity: 1; }
+.levels .chip.lvl[aria-pressed="true"] small { background: #160f3822; }
+.chip:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.rules { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tile-w.storm { background: #4a4f7a; border-radius: 14px; box-shadow: inset -4px -5px 0 #2f3358; }
+.tile-w.storm .deco { animation: flash 2.6s infinite; }
+@keyframes flash { 0%, 88%, 100% { filter: none; } 90%, 94% { filter: brightness(2.2) drop-shadow(0 0 8px #ffd98a); } }
+.teco-sprite.zap img { animation: zap .45s; }
+@keyframes zap { 30% { filter: brightness(3) drop-shadow(0 0 12px #ffd98a); transform: rotate(-12deg) scale(.9); } 60% { transform: rotate(12deg); } }
+.lives { font-size: 20px; color: var(--pink); letter-spacing: .08em; }
+.lives.hit { animation: shake .3s 2; }
+.world-view.lv-1 { background: linear-gradient(135deg, #ff8cc655, #ffd98a44, #9ff0d044, #8fd3ff55, #c4a6ff55), var(--night-2); }
+.world-view.lv-1 .tile-w.floor { background: #fff6fc; box-shadow: inset -4px -5px 0 #e9c7ff, 0 6px 0 #c4a6ff55; }
+.world-view.lv-2 { background: radial-gradient(circle at 30% 20%, #6f7bb055, transparent 50%), linear-gradient(#262a52, #3b3f6e); }
+.world-view.lv-2 .tile-w.floor:not(.storm) { background: #e4e9f7; box-shadow: inset -4px -5px 0 #b8c2e0, 0 6px 0 #0b082455; }
+.world-view.lv-3 { background: radial-gradient(ellipse at 20% 0%, #9ff0d055, transparent 55%), radial-gradient(ellipse at 80% 10%, #c4a6ff66, transparent 55%), #0e1435; }
+.world-view.lv-3 .tile-w.floor:not(.storm) { background: #e6fff7; box-shadow: inset -4px -5px 0 #9ff0d0, 0 6px 0 #0b082466; }
+.world-view.lv-4 { background: radial-gradient(circle at 50% 0%, #ffd98a66, transparent 60%), linear-gradient(#3d2a6e, #5a3d8a); }
+.world-view.lv-4 .tile-w.floor:not(.storm) { background: #fff8e6; box-shadow: inset -4px -5px 0 #ffd98a, 0 6px 0 #0b082466; }
+.world-view[class] .tile-w.gate:not(.open) { background: #3d2f7a; box-shadow: inset 0 0 0 3px var(--gold); }
+.world-view[class] .tile-w.heaven { background: radial-gradient(circle, #fff 0 30%, var(--gold) 70%); }
+
 /* Open Doors: estrelas */
 .stars-mini { color: var(--gold); letter-spacing: .1em; }
 
