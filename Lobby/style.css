@@ -217,6 +217,7 @@ kbd {
 @keyframes card-in { from { opacity: 0; translate: 0 40px; } }
 .card-bg {
   position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 0;
+  background: linear-gradient(145deg, rgba(61, 42, 81, .97), rgba(42, 27, 61, .99));
   background:
     radial-gradient(280px circle at var(--pointer-x) var(--pointer-y), color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
     linear-gradient(145deg, rgba(61, 42, 81, .97), rgba(42, 27, 61, .99));
@@ -246,6 +247,7 @@ kbd {
 
 .game-card:hover, .game-card.tilting {
   --lift: 18px;
+  border-color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 80%, transparent);
   box-shadow:
     1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge),

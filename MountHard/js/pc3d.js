@@ -3,11 +3,15 @@
    Unidade das medidas: milímetro. Eixos: -x traseira do gabinete, +x frente, +y topo, +z lateral de vidro. */
 const PC3D = (() => {
   let libs = null;
+  /* Navegadores sem importmap (Safari antes do 16.4): usa as versões +esm do jsDelivr, que já trazem os caminhos completos. */
+  const TEM_MAPA = !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'));
+  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
+  const lib = n => TEM_MAPA ? n : n === 'three' ? CDN + '+esm' : CDN + 'examples/jsm/' + n.slice(14) + '/+esm';
   const carregar = () => libs || (libs = Promise.all([
-    import('three'),
-    import('three/addons/controls/OrbitControls.js'),
-    import('three/addons/geometries/RoundedBoxGeometry.js'),
-    import('three/addons/environments/RoomEnvironment.js')
+    import(lib('three')),
+    import(lib('three/addons/controls/OrbitControls.js')),
+    import(lib('three/addons/geometries/RoundedBoxGeometry.js')),
+    import(lib('three/addons/environments/RoomEnvironment.js'))
   ]).catch(e => { libs = null; throw e; }));
 
   /* passo do montador correspondente a cada grupo do modelo */
@@ -243,7 +247,7 @@ const PC3D = (() => {
       [-1, 1].forEach(a => [-1, 1].forEach(c => cil(g, 13, 16, plastico(0x0b0c0d), a * (D / 2 - 40), -H / 2 - 9, c * (W / 2 - 30))));
       cil(g, 9, 4, metal(), D / 2 - 26, H / 2 + 3, W / 2 - 12);
       mesh(new THREE.TorusGeometry(10.5, 1, 8, 32), luz(0x49d6ff, .2), D / 2 - 26, H / 2 + 3, W / 2 - 12, g).rotation.x = Math.PI / 2;
-      g.children.at(-1).userData.led = true;
+      g.children[g.children.length - 1].userData.led = true;
       [0, 1].forEach(i => caixa(g, 13, 2.5, 6, metal(0x8d949a), D / 2 - 52 - i * 20, H / 2 + 2, W / 2 - 12));
       [-1, 1].forEach(a => caixa(g, 6, H, 6, borda, a * (D / 2 - 2), 0, W / 2 - 2, 2));
       [-1, 1].forEach(a => caixa(g, D, 6, 6, borda, 0, a * (H / 2 - 1), W / 2 - 2, 2));
@@ -352,7 +356,7 @@ const PC3D = (() => {
       }
       mesh(new THREE.ExtrudeGeometry(s, { depth: 2.6, bevelEnabled: true, bevelSize: .8, bevelThickness: .6, bevelSegments: 2 }), metal(0xc3c8cc, .34), 0, 0, 2, g);
       const partes = item.nome.split(' ');
-      etiqueta(g, a * 1.55, b * 1.45, [[partes[0], .17, '#1c1f22'], [partes.slice(1, -1).join(' '), .13, '#1c1f22'], [partes.at(-1), .24, '#0d0f11'], [`${item.socket} · ${item.nucleos}N/${item.threads}T`, .09, '#2c3136', 500]], { z: 5.35, rugoso: .35, met: .4 });
+      etiqueta(g, a * 1.55, b * 1.45, [[partes[0], .17, '#1c1f22'], [partes.slice(1, -1).join(' '), .13, '#1c1f22'], [partes[partes.length - 1], .24, '#0d0f11'], [`${item.socket} · ${item.nucleos}N/${item.threads}T`, .09, '#2c3136', 500]], { z: 5.35, rugoso: .35, met: .4 });
       const tri = new THREE.Shape(); tri.moveTo(0, 0); tri.lineTo(3.4, 0); tri.lineTo(0, 3.4);
       mesh(new THREE.ShapeGeometry(tri), ouro(), -w / 2 + .8, -h / 2 + .8, 1.75, g);
     }

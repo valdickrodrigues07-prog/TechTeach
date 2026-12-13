@@ -377,7 +377,7 @@ const lh=location.hash.slice(1);if(typeof forced=="string")curId=forced;else if(
 const h=lh||curId,id=["logica","python","html-css","binarios"].includes(h)?h:"inicio";
 document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=id);
 document.querySelectorAll("nav.m a").forEach(a=>a.getAttribute("href")=="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-scrollTo({top:0,behavior:'instant'});navbar();
+scrollTo(0,0);navbar();
 }
 addEventListener("hashchange",()=>route());route();
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute("href").slice(1);if(!["inicio","logica","python","html-css","binarios"].includes(h))return;e.preventDefault();try{history.replaceState(null,"","#"+h)}catch(_){}route(h);setTimeout(()=>window.dispatchEvent(new Event("hashchange")));});

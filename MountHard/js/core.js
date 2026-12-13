@@ -1,3 +1,22 @@
+/* Compatibilidade: navegadores antigos (Safari antes do 15.4) não têm <dialog>. Este trecho imita o básico. */
+(() => {
+  if (typeof document.createElement('dialog').showModal === 'function') return;
+  document.querySelectorAll('dialog').forEach(el => {
+    const fechar = () => {
+      if (!el.hasAttribute('open')) return;
+      el.removeAttribute('open'); el.style.display = 'none';
+      el.dispatchEvent(new Event('close'));
+    };
+    Object.defineProperty(el, 'open', { get: () => el.hasAttribute('open'), configurable: true });
+    el.showModal = el.show = () => {
+      el.setAttribute('open', '');
+      Object.assign(el.style, { display: 'block', position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 1000, maxHeight: '90vh', overflow: 'auto' });
+    };
+    el.close = fechar;
+    el.style.display = 'none';
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  });
+})();
 /* Núcleo do MountHard: rotas, utilidades, progresso (metros de altitude) e avisos. */
 const MH = (() => {
   const $ = (sel, root = document) => root.querySelector(sel);

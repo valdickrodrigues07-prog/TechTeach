@@ -83,7 +83,7 @@
   }
 
   MH.route('biblioteca', 'Biblioteca de componentes', (el, chave) => {
-    if (Object.hasOwn(GUIAS, chave || '')) return aprofundar(el, chave);
+    if (Object.prototype.hasOwnProperty.call(GUIAS, chave || '')) return aprofundar(el, chave);
     el.innerHTML = `${MH.head('Expedição 02', 'Biblioteca de', 'componentes', 'Uma enciclopédia visual. Abra cada ficha para ganhar 8 m e use “Explorar a fundo” para entender como funciona.')}
       <div class="filters">${cats.map(([id, n]) => `<button type="button" class="chip" data-tab="${id}" aria-pressed="${id === cat}">${n}</button>`).join('')}</div>
       <label class="label" for="busca">Buscar componente</label><input type="search" id="busca" placeholder="Ex.: NVMe, pasta, DDR5…" value="${busca.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" style="max-width:420px;margin-bottom:20px">
