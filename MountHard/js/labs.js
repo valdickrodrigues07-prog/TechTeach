@@ -3,20 +3,31 @@
   const nf = n => n.toLocaleString('pt-BR');
 
   /* ---------- Comparadores ---------- */
-  function comparador(rota, titulo, accent, texto, lista, padrao, metricas, veredito) {
+  function comparador(rota, titulo, accent, texto, lista, padrao, metricas, veredito, { grupo, ficha, epoca }) {
     MH.route(rota, `${titulo} ${accent}`, el => {
       let [a, b] = padrao.map(id => lista.find(x => x.id === id));
-      const select = (idx, atual) => `<select id="sel${idx}">${lista.map(x => `<option value="${x.id}" ${x === atual ? 'selected' : ''}>${x.nome}</option>`).join('')}</select>`;
+      const select = (idx, atual) => `<select id="sel${idx}">${[...new Set(lista.map(grupo))].map(g => `<optgroup label="${g}">${lista.filter(x => grupo(x) === g).map(x => `<option value="${x.id}" ${x === atual ? 'selected' : ''}>${x.nome}</option>`).join('')}</optgroup>`).join('')}</select>`;
+      let ordem = metricas.length - (rota === 'cpu' ? 2 : 3);
       el.innerHTML = `${MH.head('Duelo na clareira', titulo, accent, texto)}
         <div class="halves" style="margin-bottom:18px">
           <div><label class="label" for="sel0">Desafiante azul</label>${select(0, a)}</div>
           <div><label class="label" for="sel1">Desafiante laranja</label>${select(1, b)}</div>
         </div>
-        <div class="row" style="margin-bottom:18px"><button type="button" class="btn alt small" id="trocar">⇄ Inverter</button><button type="button" class="btn warm small" id="sortear">🎲 Duelo aleatório</button></div>
-        <div class="stack"><div class="panel" id="barras"></div><div class="panel" id="veredito" aria-live="polite"></div></div>
+        <div class="row" style="margin-bottom:18px"><button type="button" class="btn alt small" id="trocar">⇄ Inverter</button><button type="button" class="btn warm small" id="sortear">🎲 Duelo aleatório</button><button type="button" class="btn alt small" id="epoca">🕰 Antigo × atual</button></div>
+        <div class="stack"><div class="panel" id="barras"></div><div class="panel" id="veredito" aria-live="polite"></div>
+          <div class="panel"><h2>Ficha lado a lado</h2><p class="muted small-text">As linhas destacadas são as que mudam.</p><div class="table-wrap" id="ficha"></div></div>
+          <div class="panel"><h2>Todos os modelos (${lista.length})</h2><p class="muted small-text">Toque no título de uma coluna para ordenar. Toque num modelo para trazê-lo ao duelo, no lado laranja.</p><div class="table-wrap rank" id="rank"></div></div></div>
         <p class="muted small-text" style="margin-top:18px">Especificações são valores de referência dos fabricantes. Os índices são estimativas didáticas, não benchmarks: antes de comprar, consulte testes reais.</p>`;
       const $ = s => MH.$(s, el);
+      function pintarRank() {
+        const [, get, , menor] = metricas[ordem];
+        const ord = [...lista].sort((x, y) => (menor ? 1 : -1) * (get(x) - get(y)));
+        $('#rank').innerHTML = `<table><tr><th>Modelo</th>${metricas.map(([n, , u], i) => `<th><button type="button" class="link-btn" data-ord="${i}">${n}${u ? ` (${u})` : ''}${i === ordem ? (menor ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr>
+          ${ord.map(x => `<tr class="${x === a ? 'azul' : x === b ? 'laranja' : ''}"><td><button type="button" class="link-btn" data-modelo="${x.id}">${x.nome}</button></td>${metricas.map(([, g]) => `<td>${nf(g(x))}</td>`).join('')}</tr>`).join('')}</table>`;
+      }
       function pintar() {
+        $('#ficha').innerHTML = `<table><tr><th>Item</th><th>${a.nome}</th><th>${b.nome}</th></tr>${ficha.map(([n, g]) => `<tr class="${g(a) === g(b) ? '' : 'muda'}"><td>${n}</td><td>${g(a)}</td><td>${g(b)}</td></tr>`).join('')}</table>`;
+        pintarRank();
         $('#sel0').value = a.id; $('#sel1').value = b.id;
         $('#barras').innerHTML = metricas.map(([nome, get, unidade, menorMelhor]) => {
           const va = get(a), vb = get(b), max = Math.max(va, vb) || 1;
@@ -35,6 +46,17 @@
         MH.gain(5, `duelo:${rota}:${a.id}:${b.id}`);
         pintar();
       }));
+      $('#rank').addEventListener('click', e => {
+        const o = e.target.closest('[data-ord]'), m = e.target.closest('[data-modelo]');
+        if (o) { ordem = Number(o.dataset.ord); pintarRank(); }
+        if (m) { b = lista.find(x => x.id === m.dataset.modelo); pintar(); $('#barras').scrollIntoView({ block: 'nearest' }); }
+      });
+      let vez = 0;
+      $('#epoca').addEventListener('click', () => {
+        [a, b] = epoca[vez++ % epoca.length].map(id => lista.find(x => x.id === id));
+        MH.gain(5, `duelo:${rota}:${a.id}:${b.id}`);
+        pintar();
+      });
       $('#trocar').addEventListener('click', () => { [a, b] = [b, a]; pintar(); });
       $('#sortear').addEventListener('click', () => { [a, b] = MH.shuffle(lista); pintar(); });
       pintar();
@@ -42,23 +64,48 @@
   }
 
   const vencedor = (a, b, k) => (a[k] === b[k] ? null : a[k] > b[k] ? a : b);
-  const frase = (w, a, b, k, contexto) => w
+  const frase = (w, a, b, k, contexto) => w && !Math.min(a[k], b[k])
+    ? `<li><b>${contexto}:</b> só ${w.nome} tem o recurso.</li>`
+    : w
     ? `<li><b>${contexto}:</b> ${w.nome} leva, cerca de ${Math.round((w[k] / Math.min(a[k], b[k]) - 1) * 100)}% à frente no índice.</li>`
     : `<li><b>${contexto}:</b> empate.</li>`;
+
+  /* arquitetura e ano de lançamento, deduzidos do modelo */
+  const arq = c => {
+    if (DADOS.arqAntigos[c.id]) return DADOS.arqAntigos[c.id];
+    if (c.socket === 'LGA1851') return ['Arrow Lake', c.id === 'u5225f' ? 2025 : 2024];
+    if (c.socket === 'LGA1700') return c.id.startsWith('i514') || c.id.startsWith('i714') || c.id.startsWith('i914') ? ['Raptor Lake Refresh', c.id === 'i514400f' ? 2024 : 2023]
+      : c.id.startsWith('i312') || c.id.startsWith('i512') || c.id.startsWith('i712') ? ['Alder Lake', c.id.startsWith('i712') ? 2021 : 2022] : ['Raptor Lake', c.id === 'i513400f' ? 2023 : 2022];
+    if (c.id === 'r3600') return ['Zen 2', 2019];
+    if (c.socket === 'AM4') return ['Zen 3', ['r5600', 'r5500', 'r5700x', 'r5800x3d'].includes(c.id) ? 2022 : c.id === 'r5700g' || c.id === 'r5600g' ? 2021 : 2020];
+    if (c.id === 'r8600g') return ['Zen 4', 2024];
+    return c.id.startsWith('r9') ? ['Zen 5', c.id.includes('x3d') && c.id === 'r9950x3d' ? 2025 : 2024] : ['Zen 4', c.id === 'r7800x3d' || c.id === 'r7950x3d' || c.id === 'r7500f' ? 2023 : c.id === 'r7600' ? 2023 : 2022];
+  };
+  const sim = v => (v ? 'Sim' : 'Não');
 
   comparador('cpu', 'CPU', 'Compare', 'Coloque dois processadores frente a frente.', DADOS.cpus, ['r7800x3d', 'i714700k'], [
     ['Núcleos', c => c.nucleos, ''], ['Threads', c => c.threads, ''], ['Clock base', c => c.base, 'GHz'], ['Clock turbo', c => c.turbo, 'GHz'],
     ['Cache L3', c => c.l3, 'MB'], ['Consumo máx.', c => c.max, 'W', true], ['Índice jogos', c => c.jogo, ''], ['Índice multitarefa', c => c.multi, '']
   ], (a, b) => `<h3>Veredito do Teco</h3><ul class="clean">${frase(vencedor(a, b, 'jogo'), a, b, 'jogo', 'Para jogar')}${frase(vencedor(a, b, 'multi'), a, b, 'multi', 'Para renderizar e compilar')}
+    ${arq(a)[1] === arq(b)[1] ? '' : `<li><b>Idade:</b> ${a.nome} é de ${arq(a)[1]} e ${b.nome} é de ${arq(b)[1]}: ${Math.abs(arq(a)[1] - arq(b)[1])} ano(s) de diferença.</li>`}
     <li><b>Plataforma:</b> ${a.nome} usa ${a.socket} (${a.ram.join('/')}) e ${b.nome} usa ${b.socket} (${b.ram.join('/')}).</li>
-    <li><b>Vídeo integrado:</b> ${a.ig && b.ig ? 'os dois têm' : a.ig ? 'só ' + a.nome : b.ig ? 'só ' + b.nome : 'nenhum dos dois'}.</li></ul>`);
+    <li><b>Vídeo integrado:</b> ${a.ig && b.ig ? 'os dois têm' : a.ig ? 'só ' + a.nome : b.ig ? 'só ' + b.nome : 'nenhum dos dois'}.</li></ul>`, {
+    epoca: [['i57400', 'i514400f'], ['i77700k', 'r7600'], ['r1600', 'r9600x'], ['fx8350', 'r5600'], ['i52500k', 'i312100f']],
+    grupo: c => `${c.nome.split(' ')[0]} · ${c.socket}`,
+    ficha: [['Arquitetura', c => arq(c)[0]], ['Lançamento', c => arq(c)[1]], ['Socket', c => c.socket], ['Memória', c => c.ram.join(' ou ')], ['Núcleos / threads', c => `${c.nucleos} / ${c.threads}`],
+      ['Clock base / turbo', c => `${nf(c.base)} / ${nf(c.turbo)} GHz`], ['Cache L3', c => `${c.l3} MB`], ['TDP / consumo máx.', c => `${c.tdp} / ${c.max} W`], ['Vídeo integrado', c => sim(c.ig)], ['Cooler na caixa', c => sim(c.box)], ['Cache 3D (X3D)', c => sim(c.id.endsWith('x3d'))]]
+  });
 
   comparador('gpu', 'GPU', 'Compare', 'VRAM, barramento, consumo e desempenho relativo lado a lado.', DADOS.gpus, ['rtx5070', 'rx9070'], [
     ['VRAM', g => g.vram, 'GB'], ['Barramento', g => g.bus, 'bits'], ['Consumo', g => g.tdp, 'W', true], ['Fonte indicada', g => g.psu, 'W', true],
     ['Índice raster', g => g.idx, ''], ['Índice ray tracing', g => g.rt, ''], ['Índice por watt', g => Math.round(g.idx / g.tdp * 1000) / 10, '']
   ], (a, b) => `<h3>Veredito do Teco</h3><ul class="clean">${frase(vencedor(a, b, 'idx'), a, b, 'idx', 'Jogos tradicionais')}${frase(vencedor(a, b, 'rt'), a, b, 'rt', 'Ray tracing')}
     <li><b>Upscaling:</b> ${a.nome} usa ${a.up}; ${b.nome} usa ${b.up}.</li>
-    <li><b>Memória:</b> ${a.vram === b.vram ? 'mesma quantidade de VRAM' : (a.vram > b.vram ? a : b).nome + ' tem mais folga para texturas em alta resolução'}.</li></ul>`);
+    <li><b>Memória:</b> ${a.vram === b.vram ? 'mesma quantidade de VRAM' : (a.vram > b.vram ? a : b).nome + ' tem mais folga para texturas em alta resolução'}.</li></ul>`, {
+    epoca: [['gtx1060', 'rtx5060'], ['rx580', 'rx9060xt'], ['gtx1080ti', 'rtx5070'], ['gtx750ti', 'b580']],
+    grupo: g => g.nome.split(' ')[0],
+    ficha: [['Memória', g => `${g.vram} GB ${g.mem}`], ['Barramento', g => `${g.bus} bits`], ['Consumo', g => `${g.tdp} W`], ['Fonte indicada', g => `${g.psu} W`], ['Comprimento típico', g => `${g.len} mm`], ['Upscaling', g => g.up], ['Ray tracing dedicado', g => sim(g.rt)]]
+  });
 
   /* ---------- RAM Academy ---------- */
   MH.route('ram', 'RAM Academy', el => {

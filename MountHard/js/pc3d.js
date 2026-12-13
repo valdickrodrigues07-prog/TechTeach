@@ -12,7 +12,7 @@ const PC3D = (() => {
 
   /* passo do montador correspondente a cada grupo do modelo */
   const PASSO = { cpu: 0, placa: 1, ram: 2, gpu: 3, discos: 4, fonte: 5, cooler: 6, gabinete: 7 };
-  const CASOS = { mini: [390, 405, 205], mid: [455, 475, 215], full: [540, 545, 235] }; // fundo, altura, largura
+  const CASOS = { mini: [390, 405, 205], mid: [455, 475, 215], full: [540, 545, 235], eco: [430, 455, 205], air: [480, 495, 232] }; // fundo, altura, largura
 
   async function criar(palco, { onPick } = {}) {
     const [THREE, { OrbitControls }, { RoundedBoxGeometry }, { RoomEnvironment }] = await carregar();
@@ -192,7 +192,7 @@ const PC3D = (() => {
 
     /* ---------- layout: onde a placa fica dentro do gabinete ---------- */
     function layout(b) {
-      const gab = b.gabinete?.id || (b.placa?.formato === 'ATX' ? 'mid' : 'mid');
+      const gab = b.gabinete?.id || 'mid';
       let [D, H, W] = CASOS[gab];
       if (b.placa?.formato === 'ATX' && gab === 'mini') H = 405;
       const x0 = -D / 2 + 16, topo = H / 2 - (gab === 'mini' ? 34 : 48), zb = -W / 2 + 14;
@@ -236,8 +236,8 @@ const PC3D = (() => {
       /* cobertura da fonte */
       const ys = -H / 2 + 100;
       caixa(g, D - 12, 2.5, W - 8, chapa, 0, ys, 0);
-      caixa(g, D * .34, 24, 2.5, chapa, -D * .3, ys - 12, W / 2 - 6);
-      etiqueta(g, 130, 16, [['TECH TEACH', .75, '#d8b45c']], { x: -D * .3, y: ys - 12, z: W / 2 - 4.4 });
+      caixa(g, D * .34, 11, 2.5, chapa, -D * .3, ys - 5.5, W / 2 - 6);
+      etiqueta(g, 90, 9, [['TECH TEACH', .75, '#d8b45c']], { x: -D * .3, y: ys - 5.5, z: W / 2 - 4.4 });
       varios(g, new THREE.CylinderGeometry(3, 3.6, 7, 6), ouro(), [[0, 14], [150, 14], [226, 14], [0, 165], [226, 165], [0, L.alt - 16], [226, L.alt - 16]].map(([u, v]) => [L.x0 + 10 + u, L.topo - v, -W / 2 + 5]).map(a => a));
       /* pés, botões e quinas */
       [-1, 1].forEach(a => [-1, 1].forEach(c => cil(g, 13, 16, plastico(0x0b0c0d), a * (D / 2 - 40), -H / 2 - 9, c * (W / 2 - 30))));
@@ -257,9 +257,9 @@ const PC3D = (() => {
     function placaMae(g, item, L) {
       const { p } = L, alt = L.alt, larg = 244;
       const nivel = item.vrm;
-      const base = item.id === 'a520' ? '#10301f' : item.id === 'h610' ? '#14233a' : '#101214';
-      const trilha = item.id === 'a520' ? '#1d4a31' : item.id === 'h610' ? '#20375a' : '#23272c';
-      const acento = { a520: '#8b9298', a620: '#8b9298', h610: '#8b9298', b550: '#f4a259', b650: '#9fd67a', b760d4: '#7cc8d8', b860: '#7cc8d8', x570: '#e5604c', x870e: '#d8b45c', z790: '#a98cf0', z890: '#49d6ff' }[item.id] || '#9fd67a';
+      const base = ['a520', 'h61', 'h81'].includes(item.id) ? '#10301f' : item.id === 'h610' ? '#14233a' : item.id === '970fx' ? '#2a1c12' : '#101214';
+      const trilha = ['a520', 'h61', 'h81'].includes(item.id) ? '#1d4a31' : item.id === 'h610' ? '#20375a' : item.id === '970fx' ? '#46301f' : '#23272c';
+      const acento = { '970fx': '#e5604c', b350: '#f4a259', h61: '#8b9298', h81: '#8b9298', b250: '#7cc8d8', z270: '#e5604c', b365: '#7cc8d8', z390: '#a98cf0', b460: '#7cc8d8', z590: '#49d6ff', a520: '#8b9298', b450: '#f4a259', b650e: '#9fd67a', b850: '#9fd67a', b760d5: '#7cc8d8', z690d4: '#a98cf0', h810: '#8b9298', a620: '#8b9298', h610: '#8b9298', b550: '#f4a259', b650: '#9fd67a', b760d4: '#7cc8d8', b860: '#7cc8d8', x570: '#e5604c', x870e: '#d8b45c', z790: '#a98cf0', z890: '#49d6ff' }[item.id] || '#9fd67a';
       const c = p(larg / 2, alt / 2, -1);
       caixa(g, larg, alt, 1.8, plastico(new THREE.Color(base).getHex()), c.x, c.y, c.z);
       const tex = pcb(larg, alt, base, trilha, item.id, [
@@ -291,8 +291,7 @@ const PC3D = (() => {
         bloco(u, v, w, h, alto * .45, mat(0x2b2f34, .35, .85), 1.5);
         const n = Math.floor((vertical ? h : w) / 6);
         seq(n, i => bloco(vertical ? u : u + i * 6 + 1, vertical ? v + i * 6 + 1 : v, vertical ? w : 3.5, vertical ? 3.5 : h, alto * .55, mat(0x2b2f34, .35, .85), 0, alto * .45));
-        const t = p(u + w / 2, v + h / 2, alto + .5);
-        etiqueta(g, Math.min(w, h) * .2 + 6, Math.max(w, h) * .55, [], { fundo: acento, x: t.x, y: t.y, z: t.z - .2, met: .8, rugoso: .3 }).scale.set(vertical ? 1 : .25, vertical ? .12 : 1, 1);
+        bloco(vertical ? u + w / 2 - 1.5 : u + 6, vertical ? v + 6 : v + h / 2 - 1.5, vertical ? 3 : w - 12, vertical ? h - 12 : 3, 1.2, metal(new THREE.Color(acento).getHex(), .3), 0, alto);
       };
       aletas(37, 24, 13, 118, 10 + nivel * 9, true);
       if (nivel > 1) aletas(68, 12, 68, 20, 8 + nivel * 7, false);
@@ -319,7 +318,7 @@ const PC3D = (() => {
       const tam = nivel === 3 ? 58 : 40;
       bloco(170, 188, tam, tam, 9, mat(0x25292e, .32, .85), 4);
       const cs = p(170 + tam / 2, 188 + tam / 2, 9.4);
-      etiqueta(g, tam * .8, tam * .5, [[item.id.replace('d4', '').toUpperCase(), .5, acento]], { x: cs.x, y: cs.y, z: cs.z });
+      etiqueta(g, tam * .8, tam * .5, [[item.id.replace(/d[45]$/, '').toUpperCase(), .5, acento]], { x: cs.x, y: cs.y, z: cs.z });
       if (nivel === 3) { const l = p(170 + tam / 2, 188 + tam - 5, 9.8); caixa(g, tam - 10, 2, 1, luz(new THREE.Color(acento).getHex(), .3), l.x, l.y, l.z).userData.led = true; }
       /* SATA, pilha, chips e capacitores */
       seq(item.sata, i => { const a = p(236, 178 + i * 9.5, 5); caixa(g, 16, 7.6, 10, plastico(0x2a2d31), a.x, a.y, a.z, 1); });
@@ -331,7 +330,7 @@ const PC3D = (() => {
       /* suportes M.2 vazios */
       posM2(item).forEach(([u, v]) => { bloco(u - 3, v + 7, 7, 8, 3.5, metal(0xb9bfc4)); const s = p(u + 82, v + 11, 2); cil(g, 2.6, 4, ouro(), s.x, s.y, s.z, 'z', 12); });
     }
-    const posM2 = placa => (placa?.formato === 'ATX' ? [[60, 152], [60, 208], [60, 262], [146, 262]] : [[60, 152], [60, 204]]).slice(0, placa?.m2 || 1);
+    const posM2 = placa => (placa?.formato === 'ATX' ? [[60, 152], [60, 208], [60, 262], [146, 262]] : [[60, 152], [60, 204]]).slice(0, placa?.m2 ?? 1);
 
     /* ---------- processador ---------- */
     function cpu(g, item, L) {
@@ -363,7 +362,7 @@ const PC3D = (() => {
       const slots = placa?.slots || 4;
       const us = slots === 4 ? (item.modulos === 1 ? [170] : [170, 190]) : (item.modulos === 1 ? [190] : [170, 190]);
       const d5 = item.tipo === 'DDR5';
-      const cor = d5 ? 0x1a1c20 : item.mts >= 3600 ? 0x8f1f24 : 0x2d3a44;
+      const cor = d5 ? 0x1a1c20 : item.tipo === 'DDR3' ? 0x1f5f8a : item.mts >= 3600 ? 0x8f1f24 : 0x2d3a44;
       us.forEach(u => {
         const m = new THREE.Group();
         m.position.copy(L.p(u, 86, 7));
@@ -382,7 +381,7 @@ const PC3D = (() => {
 
     /* ---------- placa de vídeo ---------- */
     function gpu(g, item, L) {
-      const nv = item.id.startsWith('rtx'), amd = item.id.startsWith('rx');
+      const nv = /^[rg]tx/.test(item.id), amd = item.id.startsWith('rx');
       const comp = item.len, alto = 112;
       const esp = item.tdp < 150 ? 38 : item.tdp < 250 ? 44 : item.tdp < 400 ? 54 : 62;
       const corpo = mat(item.id === 'rtx5090' || item.id === 'rtx5080' ? 0x2a2d31 : 0x17191c, .35, .7);
@@ -409,12 +408,12 @@ const PC3D = (() => {
       xs.forEach(x => capa.holes.push(new THREE.Path().absarc(x, alto / 2 + 4, raio, 0, Math.PI * 2, true)));
       mesh(new THREE.ExtrudeGeometry(capa, { depth: 10, bevelEnabled: true, bevelSize: 1, bevelThickness: 1, curveSegments: 40 }).rotateX(Math.PI / 2), corpo, 0, -esp + 17, 0, g);
       xs.forEach(x => {
-        ventoinha(g, raio * 2 / .9, { x, y: -esp + 12, z: alto / 2 + 4, rx: Math.PI / 2, moldura: false, esp: 12, n: 11, selo: nv ? 'RTX' : amd ? 'RX' : 'ARC' });
+        ventoinha(g, raio * 2 / .9, { x, y: -esp + 12, z: alto / 2 + 4, rx: Math.PI / 2, moldura: false, esp: 12, n: 11, selo: nv ? item.nome.match(/[RG]TX/)[0] : amd ? 'RX' : 'ARC' });
         mesh(new THREE.TorusGeometry(raio + 1, 1.3, 8, 56), metal(acento, .3), x, -esp + 6.5, alto / 2 + 4, g).rotation.x = Math.PI / 2;
       });
       /* lateral visível: nome, faixa iluminada e conector de energia */
       caixa(g, comp - 4, esp - 8, 4, corpo, cx, -esp / 2 + 2, alto + 3, 1.5);
-      etiqueta(g, Math.min(comp * .62, 190), esp * .5, [[nv ? 'GEFORCE ' + item.nome.match(/RTX.*/)[0].replace(/ \d+GB$/, '') : item.nome.replace(/^(AMD|Intel) /, '').replace(/ \d+GB$/, '').toUpperCase(), .62]], { x: cx - comp * .1, y: -esp / 2 + 1, z: alto + 5.2, brilho: .35 });
+      etiqueta(g, Math.min(comp * .62, 190), esp * .5, [[nv ? 'GEFORCE ' + item.nome.match(/[RG]TX.*/)[0].replace(/ \d+GB$/, '') : item.nome.replace(/^(AMD|Intel) /, '').replace(/ \d+GB$/, '').toUpperCase(), .62]], { x: cx - comp * .1, y: -esp / 2 + 1, z: alto + 5.2, brilho: .35 });
       caixa(g, comp * .2, 3, 1, luz(acento, .7), comp * .84, -esp / 2 + 2, alto + 5.4).userData.led = true;
       const pinos = item.tdp >= 300 || (nv && item.tdp >= 200) ? 1 : item.tdp > 200 ? 2 : 1;
       seq(pinos, i => caixa(g, 20, 9, 9, plastico(0x08090a), comp * .82 - i * 23, 1, alto + 1, 1));
@@ -438,11 +437,11 @@ const PC3D = (() => {
         u.userData.nome = d.nome;
         const cap = d.gb >= 1000 ? `${d.gb / 1000} TB` : `${d.gb} GB`;
         if (d.porta === 'm2') {
-          const sobra = iM2 >= (placa?.m2 || 4);
+          const sobra = iM2 >= (placa?.m2 ?? 4);
           const [mu, mv] = m2s[iM2] || [60, 152 + iM2 * 26];
           iM2++;
           u.position.copy(L.p(mu + 40, mv + 11, sobra ? 60 : 4.6));
-          const g5 = d.id === 'nv5';
+          const g5 = d.id.startsWith('nv5');
           caixa(u, 80, 22, .9, mat(g5 ? 0x101214 : 0x0f3b39, .45, .3), 0, 0, 0);
           varios(u, new THREE.BoxGeometry(3.6, .5, 1.1), ouro(), seq(20, i => [-38.2, -9.5 + i + (i > 13 ? 1.6 : 0), 0]));
           caixa(u, 12, 12, 1.4, metal(0x9aa0a5, .25), -26, 0, 1.1);
@@ -451,7 +450,7 @@ const PC3D = (() => {
             caixa(u, 70, 22, 5, metal(0x3c4147), 2, 0, 4.4, 1);
             varios(u, new THREE.BoxGeometry(66, 1.4, 6), metal(0x50565d), seq(7, i => [2, -9 + i * 3, 9.8]));
           }
-          etiqueta(u, 46, 15, [[`NVMe ${g5 ? 'Gen5' : d.id === 'nv3' ? 'Gen3' : 'Gen4'} · ${cap}`, .42], [`até ${d.mbs} MB/s`, .3, '#f2d277', 500]], { fundo: '#1b1d22', x: 7, z: g5 ? 13 : 2 });
+          etiqueta(u, 46, 15, [[`NVMe ${g5 ? 'Gen5' : d.id.startsWith('nv3') ? 'Gen3' : 'Gen4'} · ${cap}`, .42], [`até ${d.mbs} MB/s`, .3, '#f2d277', 500]], { fundo: '#1b1d22', x: 7, z: g5 ? 13 : 2 });
           if (sobra) u.userData.erro = true;
         } else if (d.id.startsWith('hdd')) {
           u.position.set(xb, L.piso + 17 + iH++ * 28, -18);
@@ -460,8 +459,8 @@ const PC3D = (() => {
           cil(u, 43, 1.6, metal(0xc6cbd0, .2), -18, 13, 0);
           cil(u, 8, 2.4, metal(0x777d83), -18, 13.4, 0);
           [-66, 0, 66].forEach(x => [-45, 45].forEach(z => cil(u, 3, 2, metal(0x4a4e52), x, 13, z, 'y', 10)));
-          etiqueta(u, 92, 70, [['HARD DRIVE', .12, '#111'], [cap, .26, '#111'], ['7200 RPM · SATA 6 Gb/s', .09, '#222', 500], ['||||||||||||||||||||||||', .14, '#111', 400]], { fundo: '#eef0ec', x: 18, y: 14.6, rx: -Math.PI / 2 });
-          etiqueta(u, 100, 17, [[`HD ${cap} · 7200 RPM`, .55, '#111']], { fundo: '#e8eae6', z: 51.2 });
+          etiqueta(u, 92, 70, [['HARD DRIVE', .12, '#111'], [cap, .26, '#111'], [`${d.nome.match(/\d+ RPM/)[0]} · SATA 6 Gb/s`, .09, '#222', 500], ['||||||||||||||||||||||||', .14, '#111', 400]], { fundo: '#eef0ec', x: 18, y: 14.6, rx: -Math.PI / 2 });
+          etiqueta(u, 100, 17, [[d.nome, .55, '#111']], { fundo: '#e8eae6', z: 51.2 });
         } else {
           u.position.set(xb - iS * 6, L.piso + 45, L.W / 2 - 24 - iS * 11);
           iS++;
@@ -512,9 +511,16 @@ const PC3D = (() => {
           mesh(new THREE.TorusGeometry(44, 2.4, 8, 56), plastico(), 0, 0, 40, g);
           [-1, 1].forEach(x => [-1, 1].forEach(y => { caixa(g, 34, 6, 4, plastico(), x * 30, y * 30, 34).rotation.z = x * y * Math.PI / 4; cil(g, 4.5, 40, plastico(0x222427), x * 40, y * 40, 14, 'z', 12); }));
         }
-      } else if (item.id === 'torre' || item.id === 'dupla') {
+      } else if (item.id === 'baixo') {
+        g.position.copy(base);
+        caixa(g, 42, 42, 7, cobre(), 0, 0, 3.5, 1.5);
+        [-27, -9, 9, 27].forEach(y => tubo(g, [V(20, y * .4, 6), V(0, y, 9), V(-38, y, 14), V(-40, y, 26)], 2.8, cobre()));
+        varios(g, new THREE.BoxGeometry(94, 94, .7), metal(0xc3cacf, .36), seq(6, i => [0, 0, 12 + i * 2.6]));
+        ventoinha(g, 92, { z: 33, esp: 14 });
+      } else if (!item.rad) {
         g.position.copy(base);
         const dupla = item.id === 'dupla', alto = item.alt - 8;
+        const fan = item.id === 'compacta' ? 92 : 120;
         caixa(g, 42, 42, 9, cobre(), 0, 0, 4.5, 1.5);
         caixa(g, 46, 22, 7, metal(), 0, 0, 12, 2);
         const torres = dupla ? [-34, 34] : [-4];
@@ -526,9 +532,9 @@ const PC3D = (() => {
           [-38, -13, 13, 38].forEach(y => { cil(g, 3.4, 6, cobre(), cx, y, alto + 4, 'z', 16); });
         });
         [-38, -13, 13, 38].forEach(y => torres.forEach(cx => tubo(g, [V(0, y * .3, 8), V(cx * .55, y * .7, 14), V(cx, y, 34), V(cx, y, alto / 2), V(cx, y, alto + 3)], 3.1, cobre())));
-        const zf = Math.max(alto - 62, 62);
+        const zf = Math.max(alto - fan / 2 - 2, fan / 2 + 2);
         if (dupla) { ventoinha(g, 120, { x: 0, z: zf, ry: -Math.PI / 2 }); ventoinha(g, 120, { x: 68, z: zf + 8, ry: -Math.PI / 2 }); }
-        else ventoinha(g, 120, { x: 33, z: zf, ry: -Math.PI / 2 });
+        else ventoinha(g, fan, { x: 33, z: zf, ry: -Math.PI / 2 });
       } else {
         const n = item.rad / 120, comp = item.rad + 37;
         const bomba = base.clone();
@@ -589,7 +595,7 @@ const PC3D = (() => {
       o.removeFromParent();
     }
 
-    const EXPLODE = { cpu: V(0, 0, 90), cooler: V(0, 40, 240), ram: V(70, 110, 70), gpu: V(0, -30, 200), discos: V(150, 0, 90), fonte: V(-90, -10, 220), placa: V(0, 0, 10), cabos: V(0, 0, 0), gabinete: V(0, 0, 0) };
+    const EXPLODE = { cpu: V(0, 0, 190), cooler: V(-30, 90, 390), ram: V(150, 120, 170), gpu: V(40, -40, 300), discos: V(260, 0, 130), fonte: V(-190, -10, 280), placa: V(0, 0, 80), cabos: V(0, 0, 0), gabinete: V(0, 0, 0) };
 
     function atualizar(b) {
       dados = b;
@@ -630,7 +636,7 @@ const PC3D = (() => {
       /* conflitos: a peça não encaixa → fica suspensa e marcada em vermelho */
       const caso = b.gabinete;
       const ruim = {
-        cpu: b.cpu && b.placa && b.cpu.socket !== b.placa.socket,
+        cpu: b.cpu && b.placa && !DADOS.suporta(b.placa, b.cpu),
         ram: b.ram && ((b.placa && b.ram.tipo !== b.placa.ram) || (b.cpu && !b.cpu.ram.includes(b.ram.tipo))),
         gpu: temGpu && caso && b.gpu.len > caso.gpu,
         cooler: b.cooler && caso && (b.cooler.rad ? b.cooler.rad > caso.rad : b.cooler.alt > caso.cooler),
@@ -653,25 +659,27 @@ const PC3D = (() => {
       /* centraliza na altura da mesa */
       centroH = L.H / 2 + 18;
       Object.values(partes).forEach(r => { r.userData.baseY = centroH; });
-      sombraSuja = true;
       return novo;
     }
 
     /* ---------- câmera ---------- */
-    let voo = null, explodido = 0, alvoExplodido = 0, sombraSuja = true;
+    let voo = null, explodido = 0, alvoExplodido = 0, foco = null;
+    const ESCONDE = { cpu: ['cooler', 'cabos'], placa: ['cooler', 'gpu', 'ram', 'cabos'], ram: ['cooler', 'cabos'], discos: ['gpu', 'cabos'], fonte: ['cabos'] };
     function voar(pos, alvo) {
       if (reduz) { camera.position.copy(pos); orbita.target.copy(alvo); return; }
       voo = { t: 0, de: camera.position.clone(), deAlvo: orbita.target.clone(), para: pos, alvo };
     }
     function geral() {
       const L = layout(dados || { discos: [] });
-      const d = Math.max(L.H, L.D) * (alvoExplodido ? 2.9 : 2.2) / Math.min(1, camera.aspect * .95);
-      voar(V(.34, .2, .92).normalize().multiplyScalar(d).add(V(0, L.H / 2, 0)), V(0, L.H / 2 + 10, 0));
+      foco = null;
+      const d = Math.max(L.H, L.D) * (alvoExplodido ? 3.3 : 2.2) / Math.min(1, camera.aspect * .95);
+      voar((alvoExplodido ? V(.75, .3, .7) : V(.34, .2, .92)).normalize().multiplyScalar(d).add(V(0, L.H / 2, 0)), V(0, L.H / 2 + 10, 0));
     }
     const DIRECOES = { cpu: V(.25, .15, 1), cooler: V(.55, .25, .8), ram: V(.75, .15, .65), gpu: V(.25, -.12, 1), discos: V(.2, .15, 1), fonte: V(-.1, .5, .9), placa: V(.1, .05, 1) };
     function focar(k) {
       const raiz = partes[k];
       if (!raiz || k === 'gabinete') return geral();
+      foco = k;
       const antes = raiz.position.clone();
       raiz.position.set(0, raiz.userData.baseY, raiz.userData.suspenso).addScaledVector(EXPLODE[k], alvoExplodido);
       raiz.updateMatrixWorld(true);
@@ -697,7 +705,7 @@ const PC3D = (() => {
       const r = renderer.domElement.getBoundingClientRect();
       ponteiro.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
       raio.setFromCamera(ponteiro, camera);
-      for (const hit of raio.intersectObjects(Object.values(partes), true)) {
+      for (const hit of raio.intersectObjects(Object.values(partes).filter(r => r.visible), true)) {
         if (hit.object.userData.vidro) continue;
         let o = hit.object, nome = '';
         while (o && !o.userData.chave) { nome = nome || o.userData.nome; o = o.parent; }
@@ -743,7 +751,7 @@ const PC3D = (() => {
         raiz.position.set(0, u.baseY, u.suspenso).addScaledVector(EXPLODE[k], explodido);
         if (k === 'gabinete') raiz.position.y += falta * 60;
         else raiz.position.addScaledVector(k === 'discos' ? V(120, 40, 260) : k === 'fonte' ? V(0, 30, 320) : V(0, 90, 300), falta);
-        if (k === 'cabos') raiz.visible = explodido < .04;
+        raiz.visible = !(ESCONDE[foco] || []).includes(k) && !(k === 'cabos' && explodido > .04);
         const vivo = energia && (energia.ok ? Math.min(1, energia.t / 1.4) : (energia.t < 1.6 && Math.sin(energia.t * 14) > 0 ? .3 : 0));
         raiz.traverse(n => {
           if (n.userData.gira) n.rotation.z -= dt * 16 * (vivo || 0);
@@ -780,7 +788,7 @@ const PC3D = (() => {
 
     return {
       atualizar, focar, geral, ligar, desligar, destruir,
-      explodir(sim) { alvoExplodido = sim ? 1 : 0; geral(); },
+      explodir(sim) { alvoExplodido = sim ? 1 : 0; if (reduz) explodido = alvoExplodido; geral(); },
       vidro() { partes.gabinete?.traverse(n => { if (n.userData.vidro) n.visible = !n.visible; }); },
       girar() { voo = null; orbita.autoRotate = !orbita.autoRotate; return orbita.autoRotate; }
     };

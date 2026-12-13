@@ -15,6 +15,18 @@ const MONTAR = (() => {
     ['gamer', '🎮 PC gamer', 'GPU com índice 50+, CPU com índice de jogo 70+, RAM em 2 módulos.', b => b.gpu.idx >= 50 && b.cpu.jogo >= 70 && b.ram.modulos >= 2],
     ['criador', '🎬 Estação de criação', '14+ núcleos, 32 GB+, GPU com 12 GB+ e 2 unidades de disco.', b => b.cpu.nucleos >= 14 && b.ram.gb >= 32 && b.gpu.vram >= 12 && b.discos.length >= 2]
   ];
+  /* botões de filtro de cada etapa: [rótulo, teste] */
+  const amd = x => x.socket.startsWith('AM'), intel = x => x.socket.startsWith('LGA');
+  const filtros = {
+    cpu: [['AMD', amd], ['Intel', intel]],
+    placa: [['AMD', amd], ['Intel', intel]],
+    ram: [['DDR3', r => r.tipo === 'DDR3'], ['DDR4', r => r.tipo === 'DDR4'], ['DDR5', r => r.tipo === 'DDR5']],
+    gpu: [['NVIDIA', g => g.nome.startsWith('NVIDIA')], ['AMD', g => g.nome.startsWith('AMD')], ['Intel', g => g.nome.startsWith('Intel')]],
+    discos: [['NVMe', d => d.porta === 'm2'], ['SSD SATA', d => d.id.startsWith('ssd')], ['HD', d => d.id.startsWith('hdd')]],
+    fonte: [['Bronze', f => f.selo === 'Bronze'], ['Gold', f => f.selo === 'Gold'], ['Platinum', f => f.selo === 'Platinum']],
+    cooler: [['A ar', c => !c.rad], ['Water cooler', c => c.rad > 0]],
+    gabinete: [['Aceita ATX', g => g.formatos.includes('ATX')], ['Só mATX', g => !g.formatos.includes('ATX')]]
+  };
   const vazio = () => ({ cpu: null, placa: null, ram: null, gpu: null, discos: [], fonte: null, cooler: null, gabinete: null });
 
   /** Analisa a montagem (parcial ou completa). Devolve { itens: [[nivel, texto]], watts, recomendada }. */
@@ -29,8 +41,11 @@ const MONTAR = (() => {
 
     if (cpu && placa) {
       if (cpu.socket !== placa.socket) erro(`Socket diferente: o processador é ${cpu.socket} e a placa é ${placa.socket}. Não encaixa.`);
+      else if (!DADOS.suporta(placa, cpu)) erro(`A placa ${placa.nome} usa ${placa.socket}, mas o chipset não aceita o ${cpu.nome}.`);
       else {
         bom(`Processador e placa usam ${cpu.socket}.`);
+        if ((placa.id === 'b350' || placa.id === 'b450') && /^r[35]\d{3}|^r[79]5/.test(cpu.id) && !DADOS.arqAntigos[cpu.id])
+          aviso('Processador mais novo que a placa: confira se a BIOS foi atualizada.');
         if (cpu.id === 'r5800x3d' || (cpu.id.startsWith('r9') && placa.id !== 'x870e') || (cpu.id.startsWith('i514') || cpu.id.startsWith('i714') || cpu.id.startsWith('i914')))
           aviso('Este processador é mais novo que alguns lotes da placa: pode exigir atualização de BIOS.');
         if (placa.vrm === 1 && cpu.max > 120) aviso('VRM de entrada com CPU forte: pode esquentar e reduzir o desempenho.');
@@ -93,7 +108,7 @@ const MONTAR = (() => {
   }
 
   MH.route('montar', 'Monte seu computador', el => {
-    let b = vazio(), passo = 0;
+    let b = vazio(), passo = 0, filtro = '', marca = 'Todos', compativeis = false;
     const salvo = MH.store.get('montagem', null);
     if (salvo) passos.forEach(([k, , lista]) => {
       if (k === 'discos') b.discos = (salvo.discos || []).map(id => lista.find(x => x.id === id)).filter(Boolean);
@@ -103,7 +118,7 @@ const MONTAR = (() => {
     el.innerHTML = `${MH.head('Expedição 03', 'Monte seu', 'computador', 'Escolha as peças. O verificador aponta o que combina e o que não encaixa. No fim, aperte o botão de ligar.')}
       <div class="panel" style="margin-bottom:22px"><span class="label">Missões (+80 m cada)</span><div class="row" id="missoes"></div></div>
       <div class="oficina">
-        <div class="oficina-pecas"><div class="steps" id="passos"></div><div class="panel"><div class="row between"><h2 id="titulo"></h2><span class="label" id="dica"></span></div><div class="options" id="opcoes"></div>
+        <div class="oficina-pecas"><div class="steps" id="passos"></div><div class="panel"><div class="row between"><h2 id="titulo"></h2><span class="label" id="dica"></span></div><div class="filters" id="marcas" role="group" aria-label="Filtros desta etapa"></div><input type="search" id="filtro" aria-label="Filtrar peças desta lista" placeholder="Filtrar: AMD, AM5, 16 GB, RTX…" style="margin-bottom:14px"><div class="options" id="opcoes"></div>
           <div class="row between" style="margin-top:18px"><button type="button" class="btn alt small" id="voltar">← Voltar</button><button type="button" class="btn small" id="avancar">Próximo →</button></div></div>
           <section class="panel" id="resumo" style="margin-top:22px"></section></div>
         <div class="oficina-3d">
@@ -129,7 +144,7 @@ const MONTAR = (() => {
     /* ---------- bancada 3D ---------- */
     let cena3d = null, sem3d = false, bootId = [];
     const palco = $('#palco');
-    PC3D.criar(palco, { onPick: i => { passo = i; pintar(); } }).then(api => {
+    PC3D.criar(palco, { onPick: i => { if (i !== passo) { filtro = ''; marca = 'Todos'; $('#filtro').value = ''; } passo = i; pintar(); } }).then(api => {
       if (!el.isConnected) return api.destruir();
       cena3d = api;
       MH.cleanup(api.destruir);
@@ -177,13 +192,22 @@ const MONTAR = (() => {
       }).join('');
       $('#titulo').textContent = titulo;
       $('#dica').textContent = chave === 'discos' ? 'pode escolher até 3 · clique para marcar' : '';
-      $('#opcoes').innerHTML = lista.map(item => {
+      const norm = s => s.toLowerCase();
+      const testes = filtros[chave];
+      const passa = testes.find(f => f[0] === marca)?.[1];
+      const visiveis = lista.filter(x => (!passa || (x.id !== 'nenhuma' && passa(x))) && norm(`${x.nome} ${desc(x)}`).includes(norm(filtro.trim())));
+      const cartoes = visiveis.map(item => {
         const sel = chave === 'discos' ? b.discos.includes(item) : b[chave] === item;
         const teste = analisar({ ...b, [chave]: chave === 'discos' ? (sel ? b.discos : [...b.discos, item]) : item });
         const erros = r => r.itens.filter(x => x[0] === 'bad').length;
         const ruim = erros(teste) > erros(analisar({ ...b, [chave]: chave === 'discos' ? [] : null }));
+        if (compativeis && ruim && !sel) return '';
         return `<button type="button" class="option" data-id="${item.id}" aria-pressed="${sel}"><b>${item.nome}</b><small>${desc(item)}</small>${ruim ? '<span class="tag bad">⚠ conflito</span>' : ''}</button>`;
-      }).join('');
+      }).filter(Boolean);
+      $('#opcoes').innerHTML = cartoes.join('') || '<p class="muted">Nenhuma peça com esse filtro.</p>';
+      $('#marcas').innerHTML = ['Todos', ...testes.map(f => f[0])].map(n => `<button type="button" class="chip" data-marca="${n}" aria-pressed="${n === marca}">${n}</button>`).join('')
+        + `<button type="button" class="chip" data-compativeis aria-pressed="${compativeis}">✔ Só compatíveis</button>
+          <span class="label" style="margin:0 0 0 auto;align-self:center">${cartoes.length} de ${lista.length}</span>`;
       $('#voltar').disabled = passo === 0;
       $('#avancar').disabled = passo === passos.length - 1;
 
@@ -204,6 +228,8 @@ const MONTAR = (() => {
       $('#status3d').classList.toggle('ruim', erros > 0);
       $('#missoes').innerHTML = missoes.map(([id, n, d]) => `<span class="badge ${MH.state.done['missao:' + id] ? 'on' : ''}" title="${d}">${n}: <span style="font-weight:400">${d}</span></span>`).join('');
     }
+
+    $('#filtro').addEventListener('input', e => { filtro = e.target.value; pintar(); });
 
     function ligar() {
       const { itens } = analisar(b);
@@ -242,6 +268,12 @@ const MONTAR = (() => {
       const t = e.target.closest('button');
       if (!t || t.closest('#barra3d')) return;
       const [chave, , lista] = passos[passo];
+      if (t.dataset.marca !== undefined || t.dataset.compativeis !== undefined) {
+        if (t.dataset.marca !== undefined) marca = t.dataset.marca;
+        else compativeis = !compativeis;
+        pintar();
+        return $(t.dataset.marca !== undefined ? `[data-marca="${marca}"]` : '[data-compativeis]').focus({ preventScroll: true });
+      }
       if (t.dataset.p !== undefined) passo = Number(t.dataset.p);
       else if (t.classList.contains('option')) {
         const item = lista.find(x => x.id === t.dataset.id);
@@ -262,6 +294,8 @@ const MONTAR = (() => {
         return navigator.clipboard.writeText(texto).then(() => MH.toast('Lista copiada!'), () => MH.toast('Não foi possível copiar.'));
       } else return;
       const id = t.dataset.id;
+      /* mudou de etapa: os filtros daquela lista não valem para a próxima */
+      if (passos[passo][0] !== chave) { filtro = ''; marca = 'Todos'; $('#filtro').value = ''; }
       pararBoot();
       salvar(); pintar();
       if (cena3d) {

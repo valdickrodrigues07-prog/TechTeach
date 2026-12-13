@@ -164,6 +164,13 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #ffffff17; }
 th { color: var(--muted); font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 td.win { color: var(--moss); font-weight: 700; }
+tr.muda td { background: #f2d27712; }
+.rank { max-height: 420px; overflow: auto; }
+.rank td, .rank th { white-space: nowrap; }
+.rank th { position: sticky; top: 0; background: var(--panel); }
+.rank th .link-btn { font: inherit; color: inherit; text-transform: inherit; }
+.rank tr.azul td { background: #7cc8d833; }
+.rank tr.laranja td { background: #f4a25933; }
 ul.clean { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 ul.clean li { position: relative; padding-left: 20px; }
 ul.clean li::before { content: "▲"; position: absolute; left: 0; top: 2px; font-size: 9px; color: var(--moss); }
