@@ -1,0 +1,48 @@
+<svg width="200" height="240" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teco vestido de recrutador">
+  <ellipse cx="200" cy="455" rx="110" ry="14" fill="#000" opacity="0.6"/>
+  <!-- pernas com calça social e sapatos -->
+  <rect x="158" y="386" width="30" height="54" rx="12" fill="#2C3454"/>
+  <rect x="212" y="386" width="30" height="54" rx="12" fill="#2C3454"/>
+  <ellipse cx="170" cy="442" rx="24" ry="11" fill="#1C1C1E"/>
+  <ellipse cx="230" cy="442" rx="24" ry="11" fill="#1C1C1E"/>
+  <!-- braços com as mangas do paletó -->
+  <path d="M140 304 L96 344" stroke="#2C3454" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <circle cx="88" cy="352" r="15" fill="#E9DFC9"/>
+  <path d="M262 304 L300 344" stroke="#2C3454" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <!-- prancheta com o currículo -->
+  <g transform="rotate(-8 322 350)">
+    <rect x="292" y="312" width="62" height="80" rx="6" fill="#C9A24B"/>
+    <rect x="298" y="322" width="50" height="64" rx="2" fill="#FFFFFF"/>
+    <rect x="311" y="307" width="24" height="12" rx="3" fill="#1C1C1E"/>
+    <text x="323" y="337" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="13" fill="#0E0E0F">CV</text>
+    <path d="M305 348h36M305 358h36M305 368h24" stroke="#8a86a8" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <circle cx="300" cy="348" r="13" fill="#E9DFC9"/>
+  <!-- paletó, camisa e gravata -->
+  <rect x="128" y="278" width="144" height="122" rx="38" fill="#2C3454"/>
+  <polygon points="166,278 234,278 200,356" fill="#FFFFFF"/>
+  <polygon points="190,286 210,286 206,300 194,300" fill="#C2386B"/>
+  <polygon points="194,300 206,300 214,352 200,368 186,352" fill="#C2386B"/>
+  <path d="M166 278 L200 358 L172 342 L178 328 L150 312 Z" fill="#3A446B"/>
+  <path d="M234 278 L200 358 L228 342 L222 328 L250 312 Z" fill="#3A446B"/>
+  <circle cx="200" cy="384" r="5" fill="#C9A24B"/>
+  <!-- crachá -->
+  <rect x="234" y="344" width="30" height="24" rx="4" fill="#F4ECDC"/>
+  <text x="249" y="361" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#0E0E0F">RH</text>
+  <!-- cabeça -->
+  <rect x="188" y="262" width="24" height="18" fill="#1C1C1E"/>
+  <rect x="90" y="110" width="220" height="160" rx="34" fill="#F4ECDC"/>
+  <rect x="108" y="128" width="184" height="124" rx="22" fill="#111113"/>
+  <ellipse cx="165" cy="182" rx="14" ry="18" fill="#C9A24B"/>
+  <ellipse cx="235" cy="182" rx="14" ry="18" fill="#C9A24B"/>
+  <circle cx="170" cy="175" r="4" fill="#FFFFFF"/>
+  <circle cx="240" cy="175" r="4" fill="#FFFFFF"/>
+  <path d="M172 218 Q200 236 228 218" stroke="#C9A24B" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <!-- óculos -->
+  <rect x="136" y="156" width="58" height="52" rx="16" fill="none" stroke="#8fd3ff" stroke-width="6"/>
+  <rect x="206" y="156" width="58" height="52" rx="16" fill="none" stroke="#8fd3ff" stroke-width="6"/>
+  <path d="M194 176 Q200 170 206 176M136 174 L108 166M264 174 L292 166" stroke="#8fd3ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- cabelo penteado de lado -->
+  <path d="M94 138 Q92 76 172 72 Q250 56 292 92 Q310 108 306 138 Q286 112 250 110 Q196 134 150 114 Q116 112 94 138 Z" fill="#232325"/>
+  <path d="M150 114 Q180 84 242 80" stroke="#4a4a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

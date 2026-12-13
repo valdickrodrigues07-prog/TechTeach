@@ -89,7 +89,7 @@ const FH = (() => {
   }
   function saveNotebook(book) { store.set('caderno', book); }
 
-  /* ---------- Voz em inglês ---------- */
+  /* ---------- Voz (inglês por padrão) ---------- */
   const canSpeak = 'speechSynthesis' in window;
   let voice = null;
   function pickVoice() {
@@ -108,14 +108,14 @@ const FH = (() => {
     toast(`🔇 Este navegador não tocou a voz. Abra o site no ${ios ? 'Safari e confira o volume e o modo silencioso' : 'Chrome e confira o volume de mídia'}.`);
   }
 
-  function say(text, rate = .95) {
+  function say(text, rate = .95, lang = 'en-US') {
     if (!canSpeak) { semVoz(); return null; }
     // no celular, cancelar sem nada tocando pode engolir a próxima fala
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
+    u.lang = lang;
     // no Android, forçar uma voz específica pode deixar mudo: o idioma já basta
-    if (voice && !android) u.voice = voice;
+    if (voice && !android && lang === 'en-US') u.voice = voice;
     u.rate = rate;
     u.onerror = e => { if (!['canceled', 'interrupted', 'not-allowed'].includes(e.error)) semVoz(); };
     falaAtual = u; // guarda a referência: alguns navegadores descartam a fala no meio

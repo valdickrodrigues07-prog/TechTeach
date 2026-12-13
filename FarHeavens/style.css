@@ -295,6 +295,34 @@ input.err { border-color: var(--coral); animation: shake .3s 2; }
 .score-ring { --p: 0; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font: 700 22px var(--display);
   background: radial-gradient(closest-side, var(--panel) 76%, transparent 77%), conic-gradient(var(--mint) calc(var(--p) * 1%), #ffffff1c 0); }
 
+/* Entrevista com o Teco */
+.recruiter { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+.recruiter img { width: 130px; height: auto; flex: none; }
+.recruiter .bubble { flex: 1; font-size: 17px; }
+.answer-label { margin-top: 16px; }
+textarea { width: 100%; padding: 12px 14px; border: 2px solid var(--line); border-radius: 9px; background: var(--night); color: inherit; font: 16px/1.5 var(--mono); resize: vertical; }
+textarea:focus { border-color: var(--pink); outline: none; box-shadow: 0 0 0 4px rgba(255,140,198,.2); }
+textarea:disabled { opacity: .6; }
+#feed .score-ring { margin: 18px auto; }
+.tip ul { margin: 6px 0 0; padding-left: 18px; }
+.tips-list { color: var(--muted); font-size: 14px; padding-left: 20px; }
+.review { margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.review summary { cursor: pointer; } .review summary b { color: var(--gold); margin-right: 8px; }
+@media (max-width: 560px) { .recruiter { flex-direction: column; align-items: center; } .recruiter img { width: 110px; } .recruiter .bubble { max-width: 100%; } }
+
+/* Alfabeto */
+.abc-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.abc-card { display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--night-2); }
+.abc-card.hard { border-color: var(--gold); }
+.abc-letter { border: 0; background: none; padding: 0; font-size: 46px; font-weight: 700; line-height: 1.1; color: var(--rose); }
+.abc-letter small { margin-left: 6px; font-size: 28px; color: var(--sky); }
+.abc-som { font: 600 13px var(--mono); color: var(--gold); }
+.abc-word { width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 14px; }
+.abc-word small { display: block; color: var(--muted); font-size: 12px; }
+.abc-letter:hover, .abc-word:hover { transform: translateY(-2px); }
+.abc-options { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.abc-options .answer { text-align: center; font-size: 28px; font-weight: 700; }
+
 /* Sky Stairs */
 .stairs-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center; }
 .stairs-svg { width: 100%; height: auto; }

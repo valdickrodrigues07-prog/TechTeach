@@ -5,10 +5,12 @@
     ['nuvens', '☁️', 'Cloud Pop', 'Estoure a nuvem com o significado certo antes que o tempo acabe. Combo vale mais!', 'a-pink'],
     ['ouvir', '🎧', 'Listen & Write', 'Ouça a voz em inglês e escreva o que escutou: palavras, frases curtas e longas.', 'a-sky'],
     ['falar', '🎙️', 'Speak Up', 'Fale no microfone e o Teco confere sua pronúncia, palavra por palavra.', 'a-rose', true],
+    ['entrevista', '👔', 'Entrevista com o Teco', 'O Teco vira recrutador: responda em português ou inglês e receba dicas.', 'a-gold', true],
     ['escada', '🪜', 'Sky Stairs', 'Complete frases com a gramática certa e suba 10 degraus até o portão do céu.', 'a-lilac'],
     ['portas', '🚪', 'Open Doors', 'Aeroporto, hotel, restaurante, entrevista: escolha a melhor resposta e abra a porta.', 'a-mint']
   ];
   const labs = [
+    ['alfabeto', '🔤', 'Alfabeto', 'As letras em inglês: ouça, adivinhe e soletre.', 'a-mint', true],
     ['dicionario', '📖', 'Dicionário', 'Milhares de palavras, e busca online de qualquer outra.', 'a-sky'],
     ['expressoes', '💬', 'Expressões', 'Mais de 1000 expressões, onde usar e o que significam.', 'a-pink'],
     ['memoria', '🧠', 'Memory Clouds', 'Jogo da memória inglês ↔ português.', 'a-lilac'],
@@ -107,7 +109,7 @@
           <div class="week">${FH.lastWeek().map(d => `<i class="${d.on ? 'on' : ''}">${d.letter}</i>`).join('')}</div>
         </div>
       </div>
-      <div class="section-head"><h2>Trilhas principais</h2><span class="label">6 jogos</span></div>
+      <div class="section-head"><h2>Trilhas principais</h2><span class="label">7 jogos</span></div>
       <div class="grid main-trails">${trilhas.map(tile).join('')}</div>
       <div class="section-head"><h2>Estações das nuvens</h2><span class="label">consulta e treino</span></div>
       <div class="grid">${labs.map(tile).join('')}</div>
