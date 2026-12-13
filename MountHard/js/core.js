@@ -97,6 +97,9 @@ const MH = (() => {
     cleanups.push(() => target.removeEventListener(type, fn, opts));
   }
 
+  /** Registra uma limpeza para quando a página for trocada. */
+  const cleanup = fn => { cleanups.push(fn); };
+
   const shuffle = list => {
     const a = [...list];
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -193,5 +196,5 @@ const MH = (() => {
   }
 
   return { $, $$, store, state, RANKS, rankIndex, gain, count, toast, confetti, modal, closeModal,
-    after, every, on, shuffle, pick, head, tabs, route, start, reduceMotion, finePointer };
+    after, every, on, cleanup, shuffle, pick, head, tabs, route, start, reduceMotion, finePointer };
 })();

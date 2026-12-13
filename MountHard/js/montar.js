@@ -102,12 +102,68 @@ const MONTAR = (() => {
 
     el.innerHTML = `${MH.head('Expedição 03', 'Monte seu', 'computador', 'Escolha as peças. O verificador aponta o que combina e o que não encaixa. No fim, aperte o botão de ligar.')}
       <div class="panel" style="margin-bottom:22px"><span class="label">Missões (+80 m cada)</span><div class="row" id="missoes"></div></div>
-      <div class="split">
-        <div><div class="steps" id="passos"></div><div class="panel"><div class="row between"><h2 id="titulo"></h2><span class="label" id="dica"></span></div><div class="options" id="opcoes"></div>
-          <div class="row between" style="margin-top:18px"><button type="button" class="btn alt small" id="voltar">← Voltar</button><button type="button" class="btn small" id="avancar">Próximo →</button></div></div></div>
-        <aside class="panel summary" id="resumo"></aside>
+      <div class="oficina">
+        <div class="oficina-pecas"><div class="steps" id="passos"></div><div class="panel"><div class="row between"><h2 id="titulo"></h2><span class="label" id="dica"></span></div><div class="options" id="opcoes"></div>
+          <div class="row between" style="margin-top:18px"><button type="button" class="btn alt small" id="voltar">← Voltar</button><button type="button" class="btn small" id="avancar">Próximo →</button></div></div>
+          <section class="panel" id="resumo" style="margin-top:22px"></section></div>
+        <div class="oficina-3d">
+          <div class="pc3d" id="palco">
+            <p class="pc3d-aviso" id="aviso3d">Carregando a bancada 3D…</p>
+            <div class="pc3d-dica" hidden></div>
+            <div class="pc3d-status mono" id="status3d"></div>
+            <pre class="pc3d-boot" id="boot3d" aria-live="polite" hidden></pre>
+            <div class="pc3d-barra" id="barra3d" hidden>
+              <button type="button" class="chip" data-cam="geral">Visão geral</button>
+              <button type="button" class="chip" data-cam="peca">Ver a peça</button>
+              <button type="button" class="chip" data-cam="explodir" aria-pressed="false">Explodir</button>
+              <button type="button" class="chip" data-cam="vidro">Vidro</button>
+              <button type="button" class="chip" data-cam="girar" aria-pressed="false">Girar</button>
+              <button type="button" class="chip" data-cam="tela">⛶ Tela cheia</button>
+            </div>
+          </div>
+          <p class="muted small-text">Arraste para girar · rolagem para aproximar · botão direito para mover · clique numa peça para vê-la de perto. Peça que não encaixa fica em vermelho.</p>
+        </div>
       </div>`;
     const $ = s => MH.$(s, el);
+
+    /* ---------- bancada 3D ---------- */
+    let cena3d = null, sem3d = false, bootId = [];
+    const palco = $('#palco');
+    PC3D.criar(palco, { onPick: i => { passo = i; pintar(); } }).then(api => {
+      if (!el.isConnected) return api.destruir();
+      cena3d = api;
+      MH.cleanup(api.destruir);
+      $('#aviso3d').remove();
+      $('#barra3d').hidden = false;
+      api.atualizar(b);
+      api.geral();
+    }).catch(erro => {
+      console.warn('Bancada 3D indisponível:', erro);
+      sem3d = true;
+      if (!el.isConnected) return;
+      $('#aviso3d').textContent = 'O 3D não pôde ser carregado (é preciso internet e um navegador com WebGL). A montagem continua funcionando.';
+      pintar();
+    });
+    function pararBoot() {
+      bootId.forEach(clearTimeout); bootId = [];
+      $('#boot3d').hidden = true;
+      cena3d?.desligar();
+    }
+    $('#barra3d').addEventListener('click', e => {
+      const t = e.target.closest('[data-cam]');
+      if (!t || !cena3d) return;
+      const acao = t.dataset.cam;
+      if (acao === 'geral') cena3d.geral();
+      else if (acao === 'peca') cena3d.focar(passos[passo][0]);
+      else if (acao === 'vidro') cena3d.vidro();
+      else if (acao === 'girar') t.setAttribute('aria-pressed', String(cena3d.girar()));
+      else if (acao === 'explodir') {
+        const sim = t.getAttribute('aria-pressed') !== 'true';
+        t.setAttribute('aria-pressed', String(sim));
+        cena3d.explodir(sim);
+      } else if (document.fullscreenElement) document.exitFullscreen();
+      else palco.requestFullscreen?.();
+    });
 
     function salvar() {
       MH.store.set('montagem', Object.fromEntries(passos.map(([k]) => [k, k === 'discos' ? b.discos.map(d => d.id) : b[k]?.id || null])));
@@ -134,7 +190,7 @@ const MONTAR = (() => {
       const { itens, watts, recomendada } = analisar(b);
       const falta = faltando(b);
       const erros = itens.filter(x => x[0] === 'bad').length;
-      $('#resumo').innerHTML = `<h2>Seu PC</h2>${torre(b)}
+      $('#resumo').innerHTML = `<h2>Seu PC</h2>${sem3d ? torre(b) : ''}
         <div class="build-list">${passos.map(([k, n]) => `<div><span>${n}</span><span>${k === 'discos' ? b.discos.map(d => d.nome).join(' + ') || '—' : b[k]?.nome || '—'}</span></div>`).join('')}</div>
         <span class="label">Consumo estimado ${watts} W · fonte indicada ${recomendada || '—'} W</span>
         <div class="meter"><i style="width:${b.fonte ? Math.min(100, watts / b.fonte.w * 100) : 0}%;background:${b.fonte && watts > b.fonte.w * .8 ? 'var(--berry)' : 'var(--moss)'}"></i></div>
@@ -144,6 +200,8 @@ const MONTAR = (() => {
           <button type="button" class="btn alt small" id="sortear">🎲 Aleatório</button>
           <button type="button" class="btn alt small" id="copiar">Copiar lista</button>
           <button type="button" class="btn alt small" id="limpar">Limpar</button></div>`;
+      $('#status3d').textContent = erros ? `✖ ${erros} problema(s)` : falta.length ? `${passos.length - falta.length}/${passos.length} peças` : '✔ pronto para ligar';
+      $('#status3d').classList.toggle('ruim', erros > 0);
       $('#missoes').innerHTML = missoes.map(([id, n, d]) => `<span class="badge ${MH.state.done['missao:' + id] ? 'on' : ''}" title="${d}">${n}: <span style="font-weight:400">${d}</span></span>`).join('');
     }
 
@@ -153,10 +211,23 @@ const MONTAR = (() => {
       const linhas = erros.length
         ? ['> power on…', '> ventoinhas tentam girar…', ...erros.map(e => '✖ ' + e[1]), '', 'BOOT FALHOU. Ajuste as peças e tente de novo.']
         : ['> power on…', `> CPU: ${b.cpu.nome} ... OK`, `> Memória: ${b.ram.gb} GB ${b.ram.tipo} ... OK`, `> Vídeo: ${b.gpu.id === 'nenhuma' ? 'integrado' : b.gpu.nome} ... OK`, `> Discos: ${b.discos.length} encontrado(s) ... OK`, '> UEFI POST concluído', '', '🏔️ BOOT COM SUCESSO!'];
-      const corpo = MH.modal(`<h2 id="modal-title">${erros.length ? 'Ops…' : 'Ligando…'}</h2>${torre(b)}<div class="boot ${erros.length ? 'fail' : ''}" id="boot" aria-live="polite" style="margin-top:14px"></div>`);
-      const tela = MH.$('#boot', corpo);
-      if (!erros.length) MH.$('.pc-case', corpo).classList.add('power');
-      linhas.forEach((l, i) => MH.after(MH.reduceMotion ? 0 : i * 330, () => {
+      pararBoot();
+      let tela;
+      if (cena3d) {
+        tela = $('#boot3d');
+        tela.textContent = '';
+        tela.hidden = false;
+        tela.classList.toggle('fail', erros.length > 0);
+        cena3d.geral();
+        cena3d.ligar(!erros.length);
+        const r = palco.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) palco.scrollIntoView({ behavior: MH.reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      } else {
+        const corpo = MH.modal(`<h2 id="modal-title">${erros.length ? 'Ops…' : 'Ligando…'}</h2>${torre(b)}<div class="boot ${erros.length ? 'fail' : ''}" id="boot" aria-live="polite" style="margin-top:14px"></div>`);
+        tela = MH.$('#boot', corpo);
+        if (!erros.length) MH.$('.pc-case', corpo).classList.add('power');
+      }
+      linhas.forEach((l, i) => bootId.push(MH.after(MH.reduceMotion ? 0 : i * 330, () => {
         tela.textContent += l + '\n';
         if (i !== linhas.length - 1 || erros.length) return;
         MH.confetti();
@@ -164,12 +235,12 @@ const MONTAR = (() => {
         MH.gain(20, 'boot:' + b.cpu.id);
         missoes.forEach(([id, n, , ok]) => { if (ok(b) && MH.gain(80, 'missao:' + id)) MH.toast(`Missão cumprida: ${n} +80 m`); });
         pintar();
-      }));
+      })));
     }
 
     el.addEventListener('click', e => {
       const t = e.target.closest('button');
-      if (!t) return;
+      if (!t || t.closest('#barra3d')) return;
       const [chave, , lista] = passos[passo];
       if (t.dataset.p !== undefined) passo = Number(t.dataset.p);
       else if (t.classList.contains('option')) {
@@ -191,7 +262,14 @@ const MONTAR = (() => {
         return navigator.clipboard.writeText(texto).then(() => MH.toast('Lista copiada!'), () => MH.toast('Não foi possível copiar.'));
       } else return;
       const id = t.dataset.id;
+      pararBoot();
       salvar(); pintar();
+      if (cena3d) {
+        const mudou = cena3d.atualizar(b);
+        /* a câmera acompanha a peça escolhida */
+        if (id && mudou) cena3d.focar(chave === 'gabinete' ? 'gabinete' : chave);
+        else if (t.id === 'sortear' || t.id === 'limpar') cena3d.geral();
+      }
       if (id) $(`.option[data-id="${id}"]`)?.focus({ preventScroll: true });
     });
     pintar();
