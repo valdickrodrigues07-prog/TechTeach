@@ -374,11 +374,11 @@ buildLv();setLv(Math.max(0,LV.findIndex((_,i)=>!stars[i])));
 let curId="";
 function route(forced){
 const lh=location.hash.slice(1);if(typeof forced=="string")curId=forced;else if(lh)curId=lh;
-const h=lh||curId,id=["logica","python","html-css"].includes(h)?h:"inicio";
+const h=lh||curId,id=["logica","python","html-css","binarios"].includes(h)?h:"inicio";
 document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=id);
 document.querySelectorAll("nav.m a").forEach(a=>a.getAttribute("href")=="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
 scrollTo({top:0,behavior:'instant'});navbar();
 }
 addEventListener("hashchange",()=>route());route();
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute("href").slice(1);if(!["inicio","logica","python","html-css"].includes(h))return;e.preventDefault();try{history.replaceState(null,"","#"+h)}catch(_){}route(h);setTimeout(()=>window.dispatchEvent(new Event("hashchange")));});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute("href").slice(1);if(!["inicio","logica","python","html-css","binarios"].includes(h))return;e.preventDefault();try{history.replaceState(null,"","#"+h)}catch(_){}route(h);setTimeout(()=>window.dispatchEvent(new Event("hashchange")));});
 setGame('flex');

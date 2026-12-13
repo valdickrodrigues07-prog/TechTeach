@@ -44,7 +44,7 @@
 
 <header>
 <a class="br" href="#inicio">Tech Teach<span>Programação</span></a>
-<nav class="m" aria-label="Linguagens"><a href="#inicio">Início</a><a href="#logica">Lógica</a><a href="#python">Python</a><a href="#html-css">HTML/CSS</a><i id="nb"></i></nav>
+<nav class="m" aria-label="Linguagens"><a href="#inicio">Início</a><a href="#logica">Lógica</a><a href="#python">Python</a><a href="#html-css">HTML/CSS</a><a href="#binarios">Binários</a><i id="nb"></i></nav>
 <button class="tg" id="inv" aria-pressed="false">Inverter cores</button>
 </header>
 
@@ -53,7 +53,7 @@
 <div class="hero">
 <div>
 <h1>Aprenda a programar jogando, direto no navegador</h1>
-<p>Cada jogo ensina uma parte de uma linguagem. Em HTML/CSS já são quatro, com o Tux como guia. Em Python, você programa o TecoBot, um chatbot que conversa de verdade.</p>
+<p>Cada jogo ensina uma parte de uma linguagem. Em HTML/CSS já são quatro, com o Tux como guia. Em Python, você programa o TecoBot, um chatbot que conversa de verdade. Em Binários, você descobre como o computador escreve números e letras.</p>
 <a class="btn" href="#html-css">Jogar Tux Flexbox</a>
 <!-- LOBBY: troque o link abaixo pelo endereço do Lobby dos jogos -->
 <a class="btn lobby" href="https://valdickrodrigues07-prog.github.io/TechTeach/Lobby/" target="_blank" rel="noopener">Lobby</a>
@@ -65,6 +65,7 @@
 <li><a href="#logica"><b>Lógica</b><span>Tux Lógico: 16 níveis num mapa isométrico, com comandos, funções e repetições. No último, você controla o Tux e o Nolok.</span></a></li>
 <li><a href="#python"><b>Python</b><span>Criando TecoBot: 13 níveis para programar, em Python de verdade, um chatbot que conversa com você.</span></a></li>
 <li><a href="#html-css"><b>HTML/CSS</b><span>Quatro jogos: Tux Flexbox, Tux Grid, Pesca de seletores e Monte o HTML.</span></a></li>
+<li><a href="#binarios"><b>Binários</b><span>Ligue e desligue bits, converta números, some em binário e decifre mensagens em 13 níveis.</span></a></li>
 </ul>
 </section>
 
@@ -114,10 +115,37 @@
 <div class="row"><button class="btn" id="run">Rodar</button><button class="gh" id="dica">Dica</button><button class="gh" id="rs">Limpar</button><button class="btn" id="nx" hidden>Próximo nível</button></div>
 <p id="st" role="status" aria-live="polite"></p>
 </section>
+
+<section id="binarios" hidden>
+<h1>Binários</h1>
+<p>O computador só entende dois estados: desligado (<code>0</code>) e ligado (<code>1</code>). Cada um é um <b>bit</b>, e 8 bits formam um <b>byte</b>. Da direita para a esquerda, cada posição vale o dobro da anterior: 1, 2, 4, 8, 16, 32, 64 e 128. Para ler um número, some os valores das posições ligadas.</p>
+<h2>Experimente</h2>
+<div class="bits" id="bx" role="group" aria-label="Painel livre de bits"></div>
+<p class="bres" id="bxr" aria-live="polite"></p>
+<button class="gh" id="bxz" type="button">Zerar</button>
+
+<h2>Desafios</h2>
+<nav id="bl" aria-label="Níveis"></nav>
+<div class="say"><svg class="av" id="bav" viewBox="0 0 64 64" style="--c:var(--hot)" aria-hidden="true"><use href="#tux"/></svg>
+<div class="bb"><b id="bt"></b><p id="btx"></p></div></div>
+<p class="term" id="bper"></p>
+<div class="bits" id="bj" role="group" aria-label="Bits do desafio"></div>
+<p id="bjv" aria-live="polite"></p>
+<div id="bresp"><input class="bin-in" id="br" autocomplete="off" spellcheck="false" aria-label="Sua resposta"></div>
+<div class="row"><button class="btn" id="bok" type="button">Conferir</button><button class="gh" id="bdica" type="button">Dica</button><button class="gh" id="blimpa" type="button">Limpar</button><button class="btn" id="bnx" type="button" hidden>Próximo nível</button></div>
+<p id="bst" role="status" aria-live="polite"></p>
+
+<h2>Tradutor de texto e binário</h2>
+<p>Escreva em qualquer um dos campos. Letras com acento ocupam 2 bytes (padrão UTF-8).</p>
+<label class="trad">Texto<textarea class="bin-in" id="btxt" rows="2" spellcheck="false"></textarea></label>
+<label class="trad">Binário<textarea class="bin-in" id="bcod" rows="3" spellcheck="false" inputmode="numeric"></textarea></label>
+<p id="btav" role="status" aria-live="polite"></p>
+</section>
 </main>
 <footer>Tech Teach, São Paulo. Learn. Develop. Innovate. O pinguim é um desenho em SVG inspirado no Tux, mascote do Linux (criado por Larry Ewing). O TecoBot é a versão cinza do Teco, mascote da Tech Teach, e o Python roda no navegador com o Pyodide.</footer>
 
 <script src="script.js"></script>
 <script src="tecobot.js"></script>
+<script src="binarios.js"></script>
 </body>
 </html>
