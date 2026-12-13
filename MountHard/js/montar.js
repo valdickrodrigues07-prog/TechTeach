@@ -1,0 +1,201 @@
+/* Simulador de montagem com verificação de compatibilidade. */
+const MONTAR = (() => {
+  const passos = [
+    ['cpu', 'Processador', DADOS.cpus, c => `${c.socket} · ${c.nucleos}N/${c.threads}T · até ${c.turbo} GHz · ${c.ig ? 'com vídeo' : 'sem vídeo'}`],
+    ['placa', 'Placa-mãe', DADOS.placas, p => `${p.socket} · ${p.ram} · ${p.slots} slots · ${p.formato} · ${p.m2}× M.2`],
+    ['ram', 'Memória RAM', DADOS.rams, r => `${r.tipo} · ${r.modulos} módulo(s) · CL${r.cl}`],
+    ['gpu', 'Placa de vídeo', [{ id: 'nenhuma', nome: 'Sem placa dedicada' }, ...DADOS.gpus], g => g.tdp ? `${g.vram} GB · ${g.tdp} W · ${g.len} mm` : 'Usa o vídeo do processador'],
+    ['discos', 'Armazenamento', DADOS.discos, d => `${d.porta === 'm2' ? 'M.2' : 'SATA'} · ~${d.mbs} MB/s`],
+    ['fonte', 'Fonte', DADOS.fontes, f => `${f.selo} · ${f.w} W reais`],
+    ['cooler', 'Cooler', DADOS.coolers, c => c.rad ? `radiador ${c.rad} mm · até ~${c.cap} W` : `${c.alt} mm · até ~${c.cap} W`],
+    ['gabinete', 'Gabinete', DADOS.gabinetes, g => `${g.formatos.join('/')} · GPU ${g.gpu} mm · cooler ${g.cooler} mm`]
+  ];
+  const missoes = [
+    ['estudo', '📘 PC de estudos', 'Sem placa dedicada, 16 GB ou mais e SSD.', b => b.gpu.id === 'nenhuma' && b.ram.gb >= 16 && b.discos.some(d => !d.id.startsWith('hdd'))],
+    ['gamer', '🎮 PC gamer', 'GPU com índice 50+, CPU com índice de jogo 70+, RAM em 2 módulos.', b => b.gpu.idx >= 50 && b.cpu.jogo >= 70 && b.ram.modulos >= 2],
+    ['criador', '🎬 Estação de criação', '14+ núcleos, 32 GB+, GPU com 12 GB+ e 2 unidades de disco.', b => b.cpu.nucleos >= 14 && b.ram.gb >= 32 && b.gpu.vram >= 12 && b.discos.length >= 2]
+  ];
+  const vazio = () => ({ cpu: null, placa: null, ram: null, gpu: null, discos: [], fonte: null, cooler: null, gabinete: null });
+
+  /** Analisa a montagem (parcial ou completa). Devolve { itens: [[nivel, texto]], watts, recomendada }. */
+  function analisar(b) {
+    const itens = [];
+    const erro = t => itens.push(['bad', t]), aviso = t => itens.push(['warn', t]), bom = t => itens.push(['good', t]);
+    const { cpu, placa, ram, gpu, discos, fonte, cooler, gabinete } = b;
+    const temGpu = gpu && gpu.id !== 'nenhuma';
+    const watts = (cpu ? cpu.max : 0) + (temGpu ? gpu.tdp : 0) + (cpu || temGpu ? 75 : 0);
+    let recomendada = watts ? Math.ceil(watts * 1.35 / 50) * 50 : 0;
+    if (temGpu) recomendada = Math.max(recomendada, gpu.psu);
+
+    if (cpu && placa) {
+      if (cpu.socket !== placa.socket) erro(`Socket diferente: o processador é ${cpu.socket} e a placa é ${placa.socket}. Não encaixa.`);
+      else {
+        bom(`Processador e placa usam ${cpu.socket}.`);
+        if (cpu.id === 'r5800x3d' || (cpu.id.startsWith('r9') && placa.id !== 'x870e') || (cpu.id.startsWith('i514') || cpu.id.startsWith('i714') || cpu.id.startsWith('i914')))
+          aviso('Este processador é mais novo que alguns lotes da placa: pode exigir atualização de BIOS.');
+        if (placa.vrm === 1 && cpu.max > 120) aviso('VRM de entrada com CPU forte: pode esquentar e reduzir o desempenho.');
+      }
+    }
+    if (ram && placa) {
+      if (ram.tipo !== placa.ram) erro(`A memória é ${ram.tipo}, mas a placa só aceita ${placa.ram}.`);
+      else if (ram.modulos > placa.slots) erro('Há mais módulos do que slots.');
+      else bom(`Memória ${ram.tipo} compatível.`);
+      if (ram.gb > placa.maxRam) erro(`A placa aceita no máximo ${placa.maxRam} GB.`);
+    }
+    if (ram && cpu && !cpu.ram.includes(ram.tipo)) erro(`O ${cpu.nome} não trabalha com ${ram.tipo}.`);
+    if (ram && ram.modulos === 1) aviso('Um único módulo funciona em single channel. Dois módulos dobram a largura de banda.');
+    if (cpu && gpu) {
+      if (!temGpu && !cpu.ig) erro('Sem vídeo: este processador não tem vídeo integrado e você não escolheu placa de vídeo.');
+      else if (!temGpu) bom('O vídeo integrado vai gerar a imagem pela saída da placa-mãe.');
+      else if (gpu.idx >= 55 && cpu.jogo <= 50) aviso('Gargalo provável: a CPU é fraca para essa placa de vídeo em jogos.');
+    }
+    if (discos.length) {
+      const m2 = discos.filter(d => d.porta === 'm2').length, sata = discos.length - m2;
+      if (placa && m2 > placa.m2) erro(`Você escolheu ${m2} SSDs M.2, mas a placa tem ${placa.m2} slot(s).`);
+      if (placa && sata > placa.sata) erro(`Faltam portas SATA: a placa tem ${placa.sata}.`);
+      if (discos.every(d => d.id.startsWith('hdd'))) aviso('Só com HD o sistema fica lento. Coloque o Windows/Linux num SSD.');
+    }
+    if (fonte && watts) {
+      if (fonte.id === 'gen500') erro('Fonte sem certificação: a potência da etiqueta não é confiável e ela põe o PC em risco.');
+      else if (fonte.w < watts) erro(`Fonte insuficiente: o consumo estimado é ${watts} W.`);
+      else if (fonte.w < recomendada) aviso(`A fonte liga, mas com pouca folga. Recomendado: ${recomendada} W.`);
+      else bom(`Fonte com folga para ~${watts} W de consumo.`);
+    }
+    if (cooler && cpu) {
+      if (cooler.id === 'box' && !cpu.box) erro('Este processador não vem com cooler na caixa.');
+      else if (cooler.cap < cpu.max) aviso(`Cooler no limite: a CPU pode chegar a ${cpu.max} W e perder clock por calor.`);
+      else bom('O cooler dá conta do processador.');
+    }
+    if (gabinete) {
+      if (placa && !gabinete.formatos.includes(placa.formato)) erro(`A placa ${placa.formato} não cabe no gabinete ${gabinete.nome}.`);
+      if (temGpu && gpu.len > gabinete.gpu) erro(`A placa de vídeo tem ${gpu.len} mm e o gabinete aceita ${gabinete.gpu} mm.`);
+      if (cooler && !cooler.rad && cooler.alt > gabinete.cooler) erro('O cooler é mais alto que o espaço do gabinete.');
+      if (cooler && cooler.rad > gabinete.rad) erro(`O gabinete não comporta radiador de ${cooler.rad} mm.`);
+    }
+    return { itens, watts, recomendada };
+  }
+
+  const faltando = b => passos.filter(([k]) => k === 'discos' ? !b.discos.length : !b[k]).map(p => p[1]);
+
+  function torre(b) {
+    const slot = (ok, svg) => `<g class="slot ${ok ? 'in' : ''}">${svg}</g>`;
+    const vent = (x, y, r = 18) => `<g class="fan"><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#7cc8d8" stroke-width="2"/><path d="M${x - r} ${y}h${r * 2}M${x} ${y - r}v${r * 2}M${x - r * .7} ${y - r * .7}l${r * 1.4} ${r * 1.4}M${x + r * .7} ${y - r * .7}l-${r * 1.4} ${r * 1.4}" stroke="#7cc8d8" stroke-width="3"/></g>`;
+    return `<svg class="pc-case" viewBox="0 0 220 260" aria-hidden="true">
+      <rect x="6" y="6" width="208" height="246" rx="12" fill="#0c1a14" stroke="${b.gabinete ? '#9fd67a' : '#3f6651'}" stroke-width="4"/>
+      ${slot(b.placa, '<rect x="22" y="22" width="136" height="170" rx="5" fill="#123526" stroke="#5c8a6b"/>')}
+      ${slot(b.cpu, '<rect x="62" y="48" width="44" height="44" fill="#cfd8d5"/>')}
+      ${slot(b.ram, `<rect x="120" y="36" width="9" height="74" fill="#9fd67a"/>${b.ram && b.ram.modulos > 1 ? '<rect x="136" y="36" width="9" height="74" fill="#9fd67a"/>' : ''}`)}
+      ${slot(b.cooler, vent(84, 70))}
+      ${slot(b.gpu && b.gpu.id !== 'nenhuma', '<rect x="22" y="126" width="164" height="30" rx="4" fill="#24463a" stroke="#f4a259" stroke-width="2"/>' + vent(66, 141, 12))}
+      ${slot(b.discos.length, '<rect x="166" y="170" width="38" height="26" rx="3" fill="#f2d277"/>')}
+      ${slot(b.fonte, '<rect x="18" y="200" width="96" height="42" rx="4" fill="#22332c" stroke="#e5907c"/>' + vent(66, 221))}
+      <circle class="led" cx="196" cy="24" r="6" fill="#3b4b47"/></svg>`;
+  }
+
+  MH.route('montar', 'Monte seu computador', el => {
+    let b = vazio(), passo = 0;
+    const salvo = MH.store.get('montagem', null);
+    if (salvo) passos.forEach(([k, , lista]) => {
+      if (k === 'discos') b.discos = (salvo.discos || []).map(id => lista.find(x => x.id === id)).filter(Boolean);
+      else b[k] = lista.find(x => x.id === salvo[k]) || null;
+    });
+
+    el.innerHTML = `${MH.head('Expedição 03', 'Monte seu', 'computador', 'Escolha as peças. O verificador aponta o que combina e o que não encaixa. No fim, aperte o botão de ligar.')}
+      <div class="panel" style="margin-bottom:22px"><span class="label">Missões (+80 m cada)</span><div class="row" id="missoes"></div></div>
+      <div class="split">
+        <div><div class="steps" id="passos"></div><div class="panel"><div class="row between"><h2 id="titulo"></h2><span class="label" id="dica"></span></div><div class="options" id="opcoes"></div>
+          <div class="row between" style="margin-top:18px"><button type="button" class="btn alt small" id="voltar">← Voltar</button><button type="button" class="btn small" id="avancar">Próximo →</button></div></div></div>
+        <aside class="panel summary" id="resumo"></aside>
+      </div>`;
+    const $ = s => MH.$(s, el);
+
+    function salvar() {
+      MH.store.set('montagem', Object.fromEntries(passos.map(([k]) => [k, k === 'discos' ? b.discos.map(d => d.id) : b[k]?.id || null])));
+    }
+
+    function pintar() {
+      const [chave, titulo, lista, desc] = passos[passo];
+      $('#passos').innerHTML = passos.map(([k, n], i) => {
+        const feito = k === 'discos' ? b.discos.length : b[k];
+        return `<button type="button" class="chip ${feito ? 'done' : ''}" data-p="${i}" aria-pressed="${i === passo}">${feito ? '✓ ' : ''}${n}</button>`;
+      }).join('');
+      $('#titulo').textContent = titulo;
+      $('#dica').textContent = chave === 'discos' ? 'pode escolher até 3 · clique para marcar' : '';
+      $('#opcoes').innerHTML = lista.map(item => {
+        const sel = chave === 'discos' ? b.discos.includes(item) : b[chave] === item;
+        const teste = analisar({ ...b, [chave]: chave === 'discos' ? (sel ? b.discos : [...b.discos, item]) : item });
+        const erros = r => r.itens.filter(x => x[0] === 'bad').length;
+        const ruim = erros(teste) > erros(analisar({ ...b, [chave]: chave === 'discos' ? [] : null }));
+        return `<button type="button" class="option" data-id="${item.id}" aria-pressed="${sel}"><b>${item.nome}</b><small>${desc(item)}</small>${ruim ? '<span class="tag bad">⚠ conflito</span>' : ''}</button>`;
+      }).join('');
+      $('#voltar').disabled = passo === 0;
+      $('#avancar').disabled = passo === passos.length - 1;
+
+      const { itens, watts, recomendada } = analisar(b);
+      const falta = faltando(b);
+      const erros = itens.filter(x => x[0] === 'bad').length;
+      $('#resumo').innerHTML = `<h2>Seu PC</h2>${torre(b)}
+        <div class="build-list">${passos.map(([k, n]) => `<div><span>${n}</span><span>${k === 'discos' ? b.discos.map(d => d.nome).join(' + ') || '—' : b[k]?.nome || '—'}</span></div>`).join('')}</div>
+        <span class="label">Consumo estimado ${watts} W · fonte indicada ${recomendada || '—'} W</span>
+        <div class="meter"><i style="width:${b.fonte ? Math.min(100, watts / b.fonte.w * 100) : 0}%;background:${b.fonte && watts > b.fonte.w * .8 ? 'var(--berry)' : 'var(--moss)'}"></i></div>
+        <div class="stack" style="gap:6px;margin:14px 0" aria-live="polite">${itens.map(([n, t]) => `<div class="tip ${n === 'warn' ? '' : n}">${n === 'bad' ? '✖' : n === 'warn' ? '!' : '✔'} ${t}</div>`).join('') || '<p class="muted small-text">Escolha peças para verificar a compatibilidade.</p>'}</div>
+        <p class="mono small-text">${falta.length ? `Faltam ${falta.length}: ${falta.join(', ')}` : erros ? `${erros} problema(s) para resolver` : '✔ Tudo pronto para ligar!'}</p>
+        <div class="row"><button type="button" class="btn warm" id="ligar" ${falta.length ? 'disabled' : ''}>⏻ Ligar o PC</button>
+          <button type="button" class="btn alt small" id="sortear">🎲 Aleatório</button>
+          <button type="button" class="btn alt small" id="copiar">Copiar lista</button>
+          <button type="button" class="btn alt small" id="limpar">Limpar</button></div>`;
+      $('#missoes').innerHTML = missoes.map(([id, n, d]) => `<span class="badge ${MH.state.done['missao:' + id] ? 'on' : ''}" title="${d}">${n}: <span style="font-weight:400">${d}</span></span>`).join('');
+    }
+
+    function ligar() {
+      const { itens } = analisar(b);
+      const erros = itens.filter(x => x[0] === 'bad');
+      const linhas = erros.length
+        ? ['> power on…', '> ventoinhas tentam girar…', ...erros.map(e => '✖ ' + e[1]), '', 'BOOT FALHOU. Ajuste as peças e tente de novo.']
+        : ['> power on…', `> CPU: ${b.cpu.nome} ... OK`, `> Memória: ${b.ram.gb} GB ${b.ram.tipo} ... OK`, `> Vídeo: ${b.gpu.id === 'nenhuma' ? 'integrado' : b.gpu.nome} ... OK`, `> Discos: ${b.discos.length} encontrado(s) ... OK`, '> UEFI POST concluído', '', '🏔️ BOOT COM SUCESSO!'];
+      const corpo = MH.modal(`<h2 id="modal-title">${erros.length ? 'Ops…' : 'Ligando…'}</h2>${torre(b)}<div class="boot ${erros.length ? 'fail' : ''}" id="boot" aria-live="polite" style="margin-top:14px"></div>`);
+      const tela = MH.$('#boot', corpo);
+      if (!erros.length) MH.$('.pc-case', corpo).classList.add('power');
+      linhas.forEach((l, i) => MH.after(MH.reduceMotion ? 0 : i * 330, () => {
+        tela.textContent += l + '\n';
+        if (i !== linhas.length - 1 || erros.length) return;
+        MH.confetti();
+        MH.gain(50, 'boot:primeiro');
+        MH.gain(20, 'boot:' + b.cpu.id);
+        missoes.forEach(([id, n, , ok]) => { if (ok(b) && MH.gain(80, 'missao:' + id)) MH.toast(`Missão cumprida: ${n} +80 m`); });
+        pintar();
+      }));
+    }
+
+    el.addEventListener('click', e => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      const [chave, , lista] = passos[passo];
+      if (t.dataset.p !== undefined) passo = Number(t.dataset.p);
+      else if (t.classList.contains('option')) {
+        const item = lista.find(x => x.id === t.dataset.id);
+        if (chave !== 'discos') b[chave] = item;
+        else if (b.discos.includes(item)) b.discos = b.discos.filter(d => d !== item);
+        else if (b.discos.length < 3) b.discos = [...b.discos, item];
+        else return MH.toast('Máximo de 3 discos nesta simulação.');
+      } else if (t.id === 'voltar') passo--;
+      else if (t.id === 'avancar') passo++;
+      else if (t.id === 'ligar') return ligar();
+      else if (t.id === 'limpar') { b = vazio(); passo = 0; }
+      else if (t.id === 'sortear') {
+        passos.forEach(([k, , l]) => { b[k] = k === 'discos' ? [MH.pick(l)] : MH.pick(l); });
+        MH.toast('Montagem aleatória! Veja o que não combina.');
+      } else if (t.id === 'copiar') {
+        const texto = 'Meu PC no MountHard\n' + passos.map(([k, n]) => `${n}: ${k === 'discos' ? b.discos.map(d => d.nome).join(' + ') || '—' : b[k]?.nome || '—'}`).join('\n');
+        if (!navigator.clipboard) return MH.toast('Seu navegador não permite copiar aqui.');
+        return navigator.clipboard.writeText(texto).then(() => MH.toast('Lista copiada!'), () => MH.toast('Não foi possível copiar.'));
+      } else return;
+      const id = t.dataset.id;
+      salvar(); pintar();
+      if (id) $(`.option[data-id="${id}"]`)?.focus({ preventScroll: true });
+    });
+    pintar();
+  });
+
+  return { analisar };
+})();
