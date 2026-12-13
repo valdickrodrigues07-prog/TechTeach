@@ -37,11 +37,7 @@ M4=[['Salvar',5,15,'L','b','Apertar o botão Salvar'],
 ['recebimeto',16,48,'R','e','Ver sugestões para a palavra com erro (sublinhada de vermelho)'],
 ['parágrafo em branco',16,62,'R','v','Ver as opções de colar neste parágrafo','width:36%'],
 ['Logo da empresa',58,38,'R','i','Ver as opções da imagem (tamanho, cortar)']],
-MS=[0,M1,M2,M3,M4],
-DEC=['','<i class="win"><b>Documento</b></i><i class="tbar"></i>',
-'<i class="win" style="left:2%;top:3%;width:96%;height:94%"><b>Navegador</b></i><i class="ur" style="left:6%;top:10%;width:66%">www.exemplo.com.br</i>',
-'<i class="win" style="left:2%;top:3%;width:96%;height:94%"><b>Documentos</b></i>',
-'<i class="win" style="left:2%;top:3%;width:96%;height:94%"><b>Carta.docx</b></i><i class="tbar" style="left:3%;right:3%;top:11%;bottom:auto;height:15%;border:2px solid var(--bd);border-radius:6px"></i><i class="win" style="left:12%;top:30%;width:76%;height:66%;border-radius:2px"></i>'];
+MS=[0,M1,M2,M3,M4];
 let DK=M1,mp=0,lv=0,n=0,err=0,t0=0,tgt=null,need='L',run=false,tk,tm,cur=-1,T=10,mode='L',sz=84,lim=0;
 const secs=()=>(performance.now()-t0)/1000,key=i=>'tt-m-'+mp+'-'+i;
 function ui(){
@@ -50,10 +46,8 @@ function ui(){
 }
 function build(){
  st.querySelectorAll('.mw').forEach(e=>e.remove());
- if(!mp)return;
- const w=document.createElement('div');w.className='mw';
- w.innerHTML=DEC[mp]+DK.map((d,i)=>'<button type="button" class="it k'+d[4]+'" data-i="'+i+'" style="left:'+d[1]+'%;top:'+d[2]+'%;'+(d[6]||'')+'">'+d[0]+'</button>').join('');
- st.insertBefore(w,ov);
+ if(mp)st.insertBefore(TTOS.montar(mp),ov);else TTOS.limpar();
+ TTOS.fit();
 }
 function cfg(){[,mode,T,sz,lim]=LV[lv];if(mp)lim*=2}
 function menu(h,x,l,f){
@@ -90,13 +84,16 @@ function next(){
  mm.setAttribute('class','mouse'+(mp&&mode=='B'?'':' '+need));mn.textContent=(n+1)+'/'+T;
  if(lim)tm=setTimeout(()=>{err++;me.textContent=err;n++;next();if(run)mh.textContent='Tempo esgotado. '+mh.textContent},lim);
 }
-function press(b,i){
+function press(b,i,ev){
  if(!run||!b)return;
  const e=mp?st.querySelector('[data-i="'+i+'"]'):tgt;
  if(mp?i==cur&&b==need:b==need){
   const r=document.createElement('i');r.className='burst '+need;
-  r.style.left=e.offsetLeft+e.offsetWidth/2-42+'px';r.style.top=e.offsetTop+e.offsetHeight/2-42+'px';
-  st.appendChild(r);setTimeout(()=>r.remove(),400);n++;next();
+  /* no computador, o efeito sai do ponto clicado; pelo teclado, do centro do item */
+  const q=e.getBoundingClientRect(),s=st.getBoundingClientRect(),p=mp&&ev.type=='pointerdown',
+  x=p?ev.clientX:q.left+q.width/2,y=p?ev.clientY:q.top+q.height/2;
+  r.style.left=x-s.left-st.clientLeft+st.scrollLeft-42+'px';r.style.top=y-s.top-st.clientTop-42+'px';
+  st.appendChild(r);setTimeout(()=>r.remove(),400);if(mp)TTOS.fx(i,x,y);n++;next();
  }else{
   err++;me.textContent=err;
   mh.textContent=mp&&i!=cur?'Esse item é «'+DK[i][0]+'». A tarefa é: '+DK[cur][5]+'.':mp?'Item certo, mas use o botão '+nm[need]+(need=='L'?': ele abre e aperta.':': ele abre o menu de opções.'):'Esse alvo pede o botão '+nm[need]+'. Tente de novo.';
@@ -109,9 +106,11 @@ function fin(){
  menu('Nível concluído','<p><b>'+s.toFixed(1)+'s</b> para '+T+(mp?' tarefas':' alvos')+', com <b>'+err+'</b> '+(err==1?'erro':'erros')+'.</p>'+m,last?'Jogar de novo':'Próximo nível',last?go:()=>{lv++;ui();cfg();go()});
  ui();mt.textContent=s.toFixed(1)+'s';mh.textContent=dica;
 }
-st.addEventListener('pointerdown',e=>{const t=e.target.closest('.tg,.it');if(t)press(e.button==2?'R':e.button==0?'L':0,t.dataset.i)});
+/* data-n marca partes do computador que não são tarefa (barras, janelas) */
+const alvo=e=>{const t=e.target.closest('.tg,[data-i],[data-n]');return t&&(t.dataset.i||t.classList.contains('tg'))?t:null};
+st.addEventListener('pointerdown',e=>{const t=alvo(e);if(t)press(e.button==2?'R':e.button==0?'L':0,t.dataset.i,e)});
 st.addEventListener('contextmenu',e=>e.preventDefault());
-st.addEventListener('click',e=>{const t=e.target.closest('.tg,.it');if(!e.detail&&t)press('L',t.dataset.i)});
+st.addEventListener('click',e=>{const t=alvo(e);if(!e.detail&&t)press('L',t.dataset.i,e)});
 sel();
 })();
 
