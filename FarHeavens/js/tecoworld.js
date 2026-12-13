@@ -71,10 +71,28 @@
       if (nv.moradores[ch]) npcs[ch] = { x, y };
     }));
     const ilhaDe = x => (x >= b2 ? 2 : x >= b1 ? 1 : 0);
+    const volta = [start, { x: b1, y: p1 + 1 }, { x: b2, y: p2 + 1 }];
+    /* Lojas ($): na 1ª e na 3ª ilha, num canto perto do começo da ilha (de preferência um beco, para não atrapalhar). */
+    const anda = (x, y) => '.S'.includes((mapa[y] || '')[x] || ' ');
+    const VIZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    [0, 2].forEach(ilha => {
+      const ini = volta[ilha], dist = { [ini.x + ',' + ini.y]: 0 }, fila = [ini];
+      let melhor = null;
+      while (fila.length) {
+        const c = fila.shift(), d = dist[c.x + ',' + c.y];
+        const viz = VIZ.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })).filter(n => anda(n.x, n.y) && ilhaDe(n.x) === ilha);
+        const especial = VIZ.some(([dx, dy]) => /[0-9AB*]/.test((mapa[c.y + dy] || '')[c.x + dx] || ''));
+        if (d >= 2 && mapa[c.y][c.x] === '.') {
+          const nota = viz.length * 100 + (especial ? 60 : 0) + d;
+          if (!melhor || nota < melhor.nota) melhor = { x: c.x, y: c.y, nota };
+        }
+        viz.forEach(n => { const k = n.x + ',' + n.y; if (dist[k] === undefined) { dist[k] = d + 1; fila.push(n); } });
+      }
+      if (melhor) mapa[melhor.y] = mapa[melhor.y].slice(0, melhor.x) + '$' + mapa[melhor.y].slice(melhor.x + 1);
+    });
     return {
-      mapa, W, H: mapa.length, start, npcs, ilhaDe,
+      mapa, W, H: mapa.length, start, npcs, ilhaDe, volta,
       at: (x, y) => (mapa[y] && mapa[y][x]) || ' ',
-      volta: [start, { x: b1, y: p1 + 1 }, { x: b2, y: p2 + 1 }],
       tempestades: mapa.join('').split('~').length - 1
     };
   }
@@ -99,7 +117,12 @@
 
   FH.route('mundo', 'Teco World', el => {
     const st = carregarProgresso();
+    const rp = TecoRPG.garantir(st);
     const save = () => FH.store.set('world2', st);
+    /* Regras do nível já com os itens: Coração de Cristal (+1 coração) e Anel do Tradutor (mostra traduções). */
+    const regras = () => ({ ...nv.regras,
+      vidas: nv.regras.vidas ? nv.regras.vidas + (TecoRPG.tem(rp, 'cristal') ? 1 : 0) : 0,
+      traducao: nv.regras.traducao || TecoRPG.tem(rp, 'anel') });
     let nv, M, T = 56, lado = 'right', ultimo = 0, caindo = false, execucao = 0, relogio = null;
     const pos = () => st.pos[nv.id];
     const feito = id => !!st.done[`${nv.id}:${id}`];
@@ -111,11 +134,16 @@
     FH.cleanup(pararRelogio);
 
     el.innerHTML = `
-      ${FH.head('Mundo virtual', 'Teco', 'World', 'Ande com o Teco pelas ilhas do céu. Encoste em cada morador para receber desafios em inglês, abra as pontes arco-íris e chegue ao Portão do Céu. Cada nível é mais difícil que o anterior.')}
+      ${FH.head('Mundo virtual', 'Teco', 'World', 'Ande com o Teco pelas ilhas do céu. Encoste em cada morador para receber desafios em inglês, ganhe ouro, equipe o Teco na loja e enfrente o chefe no Portão do Céu. Cada nível é mais difícil que o anterior.')}
       <div class="filters levels" id="niveis"></div>
       <div class="panel world-panel">
+        <div class="rpg-bar">
+          <span title="Vida do Teco">❤ <span class="hpbar" id="w-hpbar"><i id="w-hp"></i></span> <b id="w-hpn"></b></span>
+          <span>LV <b id="w-lv"></b></span><span>🪙 <b id="w-ouro"></b></span>
+          <span class="tools"><button class="btn small alt" type="button" id="w-mochila">🎒 Mochila</button><button class="btn small alt" type="button" id="w-cena">🎬 Cena</button><button class="btn small" type="button" id="w-full">⛶ Tela cheia</button></span>
+        </div>
         <div class="rules" id="regras"></div>
-        <div class="hud"><span>Ilha <b id="w-ilha">—</b></span><span>Desafios <b id="w-feitos">0</b></span><span class="muted">Setas ou WASD para andar</span></div>
+        <div class="hud"><span>Ilha <b id="w-ilha">—</b></span><span>Desafios <b id="w-feitos">0</b></span><span class="muted">Setas/WASD: andar · F: tela cheia</span></div>
         <div class="world-view" id="view" tabindex="0" aria-label="Mapa do Teco World. Use as setas para andar.">
           <div class="world" id="world"></div>
         </div>
@@ -149,24 +177,117 @@
       nv = NIVEIS[st.nivel];
       M = construir(nv);
       const p = pos();
-      if (!p || !'.=S~'.includes(M.at(p.x, p.y)) && !'AB'.includes(M.at(p.x, p.y))) st.pos[nv.id] = { ...M.start };
-      if (M.at(pos().x, pos().y) === '~') st.pos[nv.id] = { ...M.start };
-      const r = nv.regras, n = nv.moradores[ids()[0]].desafios.length;
+      if (!p || !'.=S~$AB'.includes(M.at(p.x, p.y))) st.pos[nv.id] = { ...M.start };
+      if (M.at(pos().x, pos().y) === '~' && !TecoRPG.tem(rp, 'asas')) st.pos[nv.id] = { ...M.start };
+      const r = regras(), n = nv.moradores[ids()[0]].desafios.length;
       $('#regras', el).innerHTML = `<span class="tag pink">Nível ${st.nivel + 1} · ${nv.cefr}</span>
         <span class="tag">${n} desafios por morador</span>
         <span class="tag ${r.vidas ? 'warn' : ''}">${r.vidas ? `${'♥'.repeat(r.vidas)} ${r.vidas} corações` : 'tentativas livres'}</span>
         <span class="tag ${r.tempo ? 'warn' : ''}">${r.tempo ? `⏱️ ${r.tempo} s por pergunta` : 'sem tempo'}</span>
         <span class="tag ${r.dicas ? 'good' : 'warn'}">${r.dicas ? '💡 com dicas' : 'sem dicas'}</span>
         <span class="tag ${r.traducao ? 'good' : 'warn'}">${r.traducao ? 'com tradução' : 'sem tradução'}</span>
-        ${M.tempestades ? '<span class="tag warn">⛈️ tempestades</span>' : ''}`;
+        ${M.tempestades ? `<span class="tag warn">⛈️ tempestades: −${2 + st.nivel} de vida</span>` : ''}
+        <span class="tag warn">${CHEFES[nv.id].ico} chefe: ${esc(CHEFES[nv.id].nome)}${rp.chefes[nv.id] ? (rp.chefes[nv.id] === 'paz' ? ' · poupado 🕊️' : ' · vencido ⚔️') : ''}</span>`;
       view.className = `world-view lv-${nv.tema}`;
       nivelChips();
       save();
       desenhar();
+      pintarRPG();
       dica(feitos() === 0
-        ? `👋 Bem-vindo a ${nv.nome} (${nv.pt})! Encoste num morador com "!" para começar.${M.tempestades ? ' Cuidado: pisar numa tempestade ⛈️ manda o Teco de volta ao começo da ilha.' : ''}`
+        ? `👋 Bem-vindo a ${nv.nome} (${nv.pt})! Encoste num morador com "!" para começar. Cada resposta certa vale ouro 🪙 para gastar na loja 🛒.${M.tempestades ? ' Cuidado: tempestades ⛈️ tiram vida e mandam o Teco de volta ao começo da ilha.' : ''}`
         : `Bem-vindo de volta! ${feitos()} de ${ids().length} moradores ajudados.`);
+      if (!rp.cenas[nv.id]) { rp.cenas[nv.id] = 1; save(); FH.after(250, verIntro); }
     }
+
+    /* ----- RPG: vida, ouro, loja, mochila, cutscenes, chefe e tela cheia ----- */
+    function pintarRPG() {
+      const max = TecoRPG.hpMax(rp);
+      $('#w-hp', el).style.width = `${rp.hp / max * 100}%`;
+      $('#w-hpbar', el).classList.toggle('low', rp.hp <= max * .3);
+      $('#w-hpn', el).textContent = `${rp.hp}/${max}`;
+      $('#w-lv', el).textContent = TecoRPG.lv(rp);
+      $('#w-ouro', el).textContent = rp.ouro;
+    }
+    const cenaOpcoes = (titulo, onEnd) => ({ titulo, tema: nv.tema, pt: regras().traducao, chefe: CHEFES[nv.id], aliado: ALIADOS[nv.id], onEnd });
+    const verIntro = () => TecoRPG.cena(CENAS.intro[nv.id], cenaOpcoes(`Nível ${st.nivel + 1} · ${nv.nome}`, () => view.focus()));
+    function abrirLoja() {
+      TecoRPG.loja({ r: rp, nivel: st.nivel, pt: regras().traducao, save, onChange: pintarRPG, onClose: fechar });
+    }
+    function desmaiar() {
+      const perda = Math.floor(rp.ouro * .1);
+      rp.ouro -= perda;
+      rp.hp = TecoRPG.hpMax(rp);
+      st.pos[nv.id] = { ...M.volta[M.ilhaDe(pos().x)] };
+      save(); posicionar(); pintarRPG();
+      const body = FH.modal(`<div class="result"><img src="../Menu/Teco.svg" alt="" style="width:90px;filter:grayscale(.7)"><div class="big-result">💫</div>
+        <p>O Teco desmaiou! Ele acordou no começo da ilha com a vida cheia${perda ? ` e perdeu 🪙 ${perda}` : ''}.</p>
+        <p class="muted">Dica: compre comida e equipamentos na loja 🛒 para aguentar mais.</p>
+        <div class="row"><button class="btn" type="button" id="ok">Continuar</button></div></div>`, fechar);
+      $('#ok', body).addEventListener('click', FH.closeModal);
+    }
+    const perguntasDoNivel = () => Object.values(nv.moradores).flatMap(m => m.desafios).filter(d => d.t === 'choice' || d.t === 'listen');
+    function chegarPortao() {
+      const faltam = ids().length - feitos();
+      if (faltam > 0) { dica(`⛩️ O portão só abre depois de ajudar todos os moradores. Faltam ${faltam}.`); return; }
+      if (!rp.chefes[nv.id]) lutarChefe(false); else portao();
+    }
+    function lutarChefe(semCena) {
+      const c = CHEFES[nv.id];
+      const comecar = () => TecoRPG.batalha({ nv, nivel: st.nivel, chefe: c, r: rp, save, pt: regras().traducao, tempo: nv.regras.tempo, perguntas: perguntasDoNivel(), onFim: fimBatalha });
+      if (semCena) comecar();
+      else TecoRPG.cena(CENAS.chefe[nv.id], cenaOpcoes(`${c.nome}, ${c.titulo}`, comecar));
+    }
+    function fimBatalha(res) {
+      const c = CHEFES[nv.id];
+      pintarRPG();
+      if (res === 'fuga') { dica('🏃 O Teco fugiu da batalha. Recupere a vida, passe na loja 🛒 e volte quando estiver pronto.'); view.focus(); return; }
+      if (res === 'derrota') {
+        const perda = Math.floor(rp.ouro * .1);
+        rp.ouro -= perda;
+        rp.hp = TecoRPG.hpMax(rp);
+        save(); pintarRPG();
+        const body = FH.modal(`<div class="result"><span class="npc-big">${c.ico}</span><div class="big-result">GAME OVER</div>
+          <p>${esc(c.nome)} venceu desta vez. O Teco acordou com a vida cheia${perda ? ` e perdeu 🪙 ${perda}` : ''}.</p>
+          <p class="muted"><i>Stay determined!</i> Compre itens e equipamentos na loja 🛒 e tente de novo.</p>
+          <div class="row"><button class="btn" type="button" id="denovo">Lutar de novo</button><button class="btn alt" type="button" id="sair">Voltar ao mapa</button></div></div>`, fechar);
+        $('#denovo', body).addEventListener('click', () => lutarChefe(true));
+        $('#sair', body).addEventListener('click', FH.closeModal);
+        return;
+      }
+      rp.chefes[nv.id] = res;
+      const g = TecoRPG.ganharOuro(rp, Math.round(c.ouro * (res === 'paz' ? 1.25 : 1)));
+      rp.hp = TecoRPG.hpMax(rp);
+      save(); pintarRPG();
+      if (res === 'paz' && !FH.state.done['paz:' + nv.id]) { FH.state.done['paz:' + nv.id] = 1; FH.store.set('done', FH.state.done); }
+      FH.gain(100 + 50 * st.nivel, 'boss:' + nv.id);
+      const ultimo = st.nivel === NIVEIS.length - 1;
+      const falas = CENAS[res === 'paz' ? 'paz' : 'vitoria'][nv.id].concat(
+        [['narr', `${res === 'paz' ? 'You spared' : 'You defeated'} ${c.nome}! +${g} gold. Teco is now LV ${TecoRPG.lv(rp)}.`, `${res === 'paz' ? 'Você poupou' : 'Você venceu'} ${c.nome}! +${g} de ouro. O Teco agora é LV ${TecoRPG.lv(rp)}.`]],
+        ultimo ? CENAS.final : []);
+      TecoRPG.cena(falas, cenaOpcoes(res === 'paz' ? 'Mercy' : 'Victory', portao));
+    }
+    const painel = $('.world-panel', el);
+    function telaCheia() {
+      if (painel.classList.contains('pseudo-full')) { painel.classList.remove('pseudo-full'); document.body.classList.remove('lock-scroll'); return onFs(); }
+      if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+      const pedir = painel.requestFullscreen ? painel.requestFullscreen() : Promise.reject(new Error('sem fullscreen'));
+      pedir.catch(() => { painel.classList.add('pseudo-full'); document.body.classList.add('lock-scroll'); onFs(); });
+    }
+    function onFs() {
+      const cheio = !!document.fullscreenElement || painel.classList.contains('pseudo-full');
+      $('#w-full', el).textContent = cheio ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+      ajustar();
+      view.focus();
+    }
+    document.addEventListener('fullscreenchange', onFs);
+    FH.cleanup(() => {
+      document.removeEventListener('fullscreenchange', onFs);
+      document.body.classList.remove('lock-scroll');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    });
+    $('#w-full', el).addEventListener('click', telaCheia);
+    $('#w-mochila', el).addEventListener('click', () => TecoRPG.mochila({ r: rp, save, onChange: pintarRPG, onClose: fechar }));
+    $('#w-cena', el).addEventListener('click', verIntro);
 
     function desenhar() {
       let html = '';
@@ -176,6 +297,7 @@
         let cls = 'tile-w floor', conteudo = '';
         if (ch === '=') cls = 'tile-w bridge';
         else if (ch === '~') { cls += ' storm'; conteudo = '<span class="deco">⛈️</span>'; }
+        else if (ch === '$') { cls += ' shop'; conteudo = `<span class="deco">🛒</span><span class="npc-name">Loja</span>`; }
         else if (DECO[ch]) conteudo = `<span class="deco">${DECO[ch][nv.tema] || DECO[ch][0]}</span>`;
         else if (ch === 'A' || ch === 'B') { cls += aberto(ch) ? ' gate open' : ' gate'; conteudo = `<span class="deco">${aberto(ch) ? '🌈' : '🔒'}</span>`; }
         else if (ch === '*') { cls += ' heaven'; conteudo = `<span class="deco">${st.nivel === NIVEIS.length - 1 ? '👑' : '⛩️'}</span>`; }
@@ -212,25 +334,31 @@
       ultimo = agora;
       if (dx) lado = dx < 0 ? 'left' : 'right';
       const p = pos(), nx = p.x + dx, ny = p.y + dy, ch = M.at(nx, ny);
-      if ('.=S'.includes(ch) || ('AB'.includes(ch) && aberto(ch))) {
+      const asas = TecoRPG.tem(rp, 'asas');
+      if ('.=S$'.includes(ch) || ('AB'.includes(ch) && aberto(ch)) || (ch === '~' && asas)) {
         st.pos[nv.id] = { x: nx, y: ny }; save(); posicionar();
         if (ch === '=') dica('🌈 Atravessando a ponte arco-íris...');
+        if (ch === '~') dica('🕊️ As Asas de Anjo levam o Teco por cima da tempestade.');
+        if (ch === '$') { dica('🛒 Loja do céu!'); abrirLoja(); }
         return;
       }
       if (ch === '~') {
+        const dano = 2 + st.nivel;
         st.pos[nv.id] = { x: nx, y: ny };
-        caindo = true; posicionar();
-        dica('⛈️ Raio! A tempestade mandou o Teco de volta ao começo da ilha.');
+        rp.hp = Math.max(0, rp.hp - dano);
+        caindo = true; posicionar(); pintarRPG();
+        dica(`⛈️ Raio! −${dano} de vida, e a tempestade mandou o Teco de volta ao começo da ilha.`);
         FH.after(450, () => {
           st.pos[nv.id] = { ...M.volta[M.ilhaDe(nx)] };
           caindo = false; save(); posicionar();
+          if (rp.hp <= 0) desmaiar();
         });
         return;
       }
       posicionar();
       if (nv.moradores[ch]) conversar(ch);
       else if (ch === 'A' || ch === 'B') dica(`🔒 A ponte está fechada. Ajude todos os moradores de ${nv.ilhas[ch === 'A' ? 0 : 1][0]} para abrir.`);
-      else if (ch === '*') portao();
+      else if (ch === '*') chegarPortao();
       else if (DECO[ch]) dica('O Teco não atravessa esse obstáculo. Dê a volta!');
       else dica('☁️ Cuidado! Ali não tem nuvem, é só céu.');
     }
@@ -240,7 +368,7 @@
     const vivo = run => run === execucao && $('#modal').open;
 
     function conversar(id) {
-      const m = nv.moradores[id], r = nv.regras;
+      const m = nv.moradores[id], r = regras();
       const cab = `<div class="npc-head"><span class="npc-big">${m.ico}</span><div><h2>${esc(m.nome)}</h2><span class="label">${esc(nv.ilhas[M.ilhaDe(M.npcs[id].x)][0])} · ${nv.cefr}</span></div></div>`;
       const pt = r.traducao ? `<span class="pt">${esc(m.pt)}</span>` : '';
       if (feito(id)) {
@@ -263,7 +391,7 @@
     function desafio(id, n, treino, vidasIn) {
       pararRelogio();
       const run = execucao;
-      const m = nv.moradores[id], r = nv.regras, d = m.desafios[n];
+      const m = nv.moradores[id], r = regras(), d = m.desafios[n];
       let vidas = vidasIn === undefined ? r.vidas : vidasIn;
       const coracoes = () => (r.vidas ? `<span class="lives" id="vidas">${'♥'.repeat(vidas)}${'♡'.repeat(r.vidas - vidas)}</span>` : '');
       const trad = txt => (r.traducao && txt ? `<p class="muted small-text">${esc(txt)}</p>` : '');
@@ -286,7 +414,9 @@
 
       const acertou = () => {
         pararRelogio();
-        $('#fb', body).innerHTML = '<p class="tip good"><b>Correct!</b> Muito bem.</p>';
+        const g = TecoRPG.ganharOuro(rp, treino ? 1 : 2 + 2 * st.nivel);
+        save(); pintarRPG();
+        $('#fb', body).innerHTML = `<p class="tip good"><b>Correct!</b> Muito bem. <span class="gold-pop">+🪙 ${g}</span></p>`;
         travar();
         FH.after(900, () => { if (vivo(run)) (n + 1 < m.desafios.length ? desafio(id, n + 1, treino, vidas) : vitoria(id, treino)); });
       };
@@ -386,10 +516,16 @@
       st.done[`${nv.id}:${id}`] = 1; save();
       const abriu = novo && ilha < 2 && ilhaFeita(ilha);
       const tudo = novo && feitos() === ids().length;
+      let premio = '';
+      if (novo) {
+        const g = TecoRPG.ganharOuro(rp, 5 * (st.nivel + 1)), c = TecoRPG.curar(rp, 5);
+        save(); pintarRPG();
+        premio = `<p class="tip good">🎁 Presente do morador: <b>+🪙 ${g}</b>${c ? ` e <b>❤ +${c}</b> de vida` : ''}.</p>`;
+      }
       const body = FH.modal(`<div class="result"><span class="npc-big">${m.ico}</span><div class="big-result">✓</div>
-        <p>${treino ? 'Treino completo!' : `${esc(m.nome)} ficou feliz: <i>"Thank you, Teco!"</i>`}</p>
+        <p>${treino ? 'Treino completo!' : `${esc(m.nome)} ficou feliz: <i>"Thank you, Teco!"</i>`}</p>${premio}
         ${abriu ? '<p class="tip good">🌈 A ponte arco-íris para a próxima ilha abriu!</p>' : ''}
-        ${tudo ? `<p class="tip good">${st.nivel === NIVEIS.length - 1 ? '👑' : '⛩️'} Todos os moradores ajudados! Vá até o portão no alto da última ilha.</p>` : ''}
+        ${tudo ? `<p class="tip good">${st.nivel === NIVEIS.length - 1 ? '👑' : '⛩️'} Todos os moradores ajudados! Vá até o portão no alto da última ilha. ${CHEFES[nv.id].ico} ${esc(CHEFES[nv.id].nome)} está esperando lá: passe na loja 🛒 antes!</p>` : ''}
         <div class="row"><button class="btn" type="button" id="ok">Continuar andando</button></div></div>`, fechar);
       $('#ok', body).addEventListener('click', FH.closeModal);
       if (novo) { FH.gain(nv.metros, chaveMorador(nv, id)); FH.confetti(40); }
@@ -402,7 +538,8 @@
       const ultimoNivel = st.nivel === NIVEIS.length - 1;
       const prox = NIVEIS[st.nivel + 1];
       if (prox) st.liberado = Math.max(st.liberado, st.nivel + 1);
-      save();
+      rp.hp = TecoRPG.hpMax(rp);
+      save(); pintarRPG();
       const body = FH.modal(`<div class="result"><img src="../Menu/Teco.svg" alt="" style="width:110px"><div class="big-result">${ultimoNivel ? 'Legend!' : 'Level up!'}</div>
         <p>${ultimoNivel
           ? 'O Teco conquistou a <b>Coroa do Céu</b>: você completou todos os níveis do Teco World, do A1 ao C1. <i>English opens doors!</i>'
@@ -426,6 +563,7 @@
     const teclas = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
     const onKey = e => {
       if ($('#modal').open || e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); telaCheia(); return; }
       const dir = teclas[e.key];
       if (!dir) return;
       e.preventDefault();
@@ -438,11 +576,11 @@
       ultimo = 0;
       andar(dx, dy);
     }));
-    const ajustar = () => { T = view.clientWidth < 560 ? 44 : 56; desenhar(); };
+    const tamanho = () => (view.clientWidth < 560 ? 44 : view.clientHeight > 600 ? 64 : 56);
+    const ajustar = () => { T = tamanho(); desenhar(); };
     addEventListener('resize', ajustar);
     FH.cleanup(() => removeEventListener('resize', ajustar));
+    T = tamanho();
     abrirNivel();
-    T = view.clientWidth < 560 ? 44 : 56;
-    desenhar();
   });
 })();

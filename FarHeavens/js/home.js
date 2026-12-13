@@ -1,7 +1,7 @@
 /* Página inicial: apresentação, palavra do dia, dias seguidos, trilhas e mapa do céu. */
 (() => {
   const trilhas = [
-    ['mundo', '🏝️', 'Teco World', '5 níveis, do A1 ao C1: ande com o Teco por ilhas no céu, vença os desafios dos moradores e desvie das tempestades.', 'a-gold', true],
+    ['mundo', '🏝️', 'Teco World', 'RPG em 5 níveis (A1 a C1): ganhe ouro com o inglês, compre equipamentos e enfrente um chefe no fim de cada fase.', 'a-gold', true],
     ['nuvens', '☁️', 'Cloud Pop', 'Estoure a nuvem com o significado certo antes que o tempo acabe. Combo vale mais!', 'a-pink'],
     ['ouvir', '🎧', 'Listen & Write', 'Ouça a voz em inglês e escreva o que escutou: palavras, frases curtas e longas.', 'a-sky'],
     ['falar', '🎙️', 'Speak Up', 'Fale no microfone e o Teco confere sua pronúncia, palavra por palavra.', 'a-rose', true],
@@ -37,6 +37,8 @@
     const badges = [
       ['🏝️ Explorador do Teco World', FH.count('world:') >= 9],
       ['👑 Coroa do Céu', !!state.done['heaven:world:L5']],
+      ['⚔️ Caçador de Chefes', FH.count('boss:') >= 1],
+      ['🕊️ Coração Pacifista', FH.count('paz:') >= 5],
       ['☁️ Cloud Popper', FH.count('vocab:') >= 6],
       ['🎧 Bom ouvinte', FH.count('ouvir:') >= 3],
       ['🎙️ Voz no céu', FH.count('falar:') >= 6],
