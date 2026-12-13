@@ -98,15 +98,40 @@ const FH = (() => {
     const us = all.filter(v => /^en[-_]US/i.test(v.lang));
     voice = us.find(v => /natural|neural|google|aria|jenny|samantha/i.test(v.name)) || us[0] || all.find(v => /^en/i.test(v.lang)) || null;
   }
+  const android = /android/i.test(navigator.userAgent);
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let falaAtual = null, avisouSemVoz = false;
+
+  function semVoz() {
+    if (avisouSemVoz) return;
+    avisouSemVoz = true;
+    toast(`🔇 Este navegador não tocou a voz. Abra o site no ${ios ? 'Safari e confira o volume e o modo silencioso' : 'Chrome e confira o volume de mídia'}.`);
+  }
+
   function say(text, rate = .95) {
-    if (!canSpeak) return null;
-    speechSynthesis.cancel();
+    if (!canSpeak) { semVoz(); return null; }
+    // no celular, cancelar sem nada tocando pode engolir a próxima fala
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
-    if (voice) u.voice = voice;
+    // no Android, forçar uma voz específica pode deixar mudo: o idioma já basta
+    if (voice && !android) u.voice = voice;
     u.rate = rate;
+    u.onerror = e => { if (!['canceled', 'interrupted', 'not-allowed'].includes(e.error)) semVoz(); };
+    falaAtual = u; // guarda a referência: alguns navegadores descartam a fala no meio
     speechSynthesis.speak(u);
+    speechSynthesis.resume(); // destrava o motor de voz quando ele fica pausado
     return u;
+  }
+
+  /** O iPhone só deixa falar sozinho (sem toque) depois de uma primeira fala dentro de um toque. */
+  function liberarVoz() {
+    if (!canSpeak || !ios) return;
+    addEventListener('click', () => {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }, { once: true, capture: true });
   }
 
   /* ---------- Avisos e confete ---------- */
@@ -268,6 +293,7 @@ const FH = (() => {
     paintAltimeter();
     markToday();
     if (canSpeak) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
+    liberarVoz();
     $('#altimeter').addEventListener('click', () => {
       if (location.hash && location.hash !== '#/') location.hash = '#/';
       setTimeout(() => $('#subida')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }), 60);
