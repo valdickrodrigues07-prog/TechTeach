@@ -137,7 +137,8 @@ h1 span { color: var(--moss); }
   box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge), 5px 5px 0 var(--edge), 9px 11px 0 rgba(3,10,6,.3);
 }
 .grid.main-trails { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.stack { display: grid; gap: 18px; align-content: start; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; min-width: 0; }
+.stack > * { min-width: 0; }
 .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .split { display: grid; gap: 22px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
 .halves { display: grid; gap: 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -302,10 +303,11 @@ ul.clean li::before { content: "▲"; position: absolute; left: 0; top: 2px; fon
 .case-done { color: var(--moss); }
 
 /* ---------- Comparadores e labs ---------- */
-.vs-row { display: grid; grid-template-columns: 1fr 130px 1fr; gap: 12px; align-items: center; margin: 12px 0; }
+.vs-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); gap: 12px; align-items: center; margin: 12px 0; }
 .vs-row .mid { text-align: center; font: 600 10px var(--mono); text-transform: uppercase; color: var(--muted); }
-.vs-bar { display: flex; align-items: center; gap: 8px; font: 600 12px var(--mono); }
-.vs-bar .track { flex: 1; height: 16px; border-radius: 5px; background: var(--night); overflow: hidden; display: flex; }
+.vs-bar { display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 12px var(--mono); }
+.vs-bar > :not(.track) { flex: none; white-space: nowrap; }
+.vs-bar .track { flex: 1; min-width: 0; height: 16px; border-radius: 5px; background: var(--night); overflow: hidden; display: flex; }
 .vs-bar i { display: block; height: 100%; background: var(--lake); transition: width .7s cubic-bezier(.2,.8,.2,1); animation: grow .7s; }
 .vs-bar.right i { background: var(--sunset); }
 .vs-bar:not(.right) .track { justify-content: flex-end; }
@@ -395,7 +397,7 @@ ul.clean li::before { content: "▲"; position: absolute; left: 0; top: 2px; fon
   .menu-btn { margin-left: auto; }
   .panel { padding: 16px; }
   .modal { padding: 20px 16px; }
-  .vs-row { grid-template-columns: 1fr 1fr; }
+  .vs-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .vs-row .mid { grid-column: 1 / -1; order: -1; }
   .lane { grid-template-columns: 76px 1fr 58px; gap: 8px; }
   .dimm { width: 44px; height: 170px; }
