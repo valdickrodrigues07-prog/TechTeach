@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../Compartilhado/termoteco.css">
   <!-- Three.js (modelo 3D do "Monte seu PC"), carregado só quando a página é aberta -->
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -50,6 +51,7 @@
 
     <nav class="trail-nav" aria-label="Seções do MountHard">
       <a href="#/" data-route="">Início</a>
+      <a href="#/termo" data-route="termo" class="new">TermoTeco</a>
       <a href="#/placa" data-route="placa">Placa-mãe</a>
       <a href="#/biblioteca" data-route="biblioteca">Biblioteca</a>
       <a href="#/montar" data-route="montar">Monte seu PC</a>
@@ -94,6 +96,8 @@
   <script src="js/diagnostico.js"></script>
   <script src="js/labs.js"></script>
   <script src="js/bios.js"></script>
+  <script src="../Compartilhado/termoteco.js"></script>
+  <script src="js/termoteco.js"></script>
   <script>MH.start();</script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+/* TermoTeco no MountHard: palavras de hardware e informática com 5 letras (o motor fica em ../Compartilhado/termoteco.js).
+   Cada linha: [palavra com acento, o que é]. Para incluir uma palavra, ela precisa ter 5 letras sem contar os acentos. */
+(() => {
+  const PALAVRAS = [
+    ['CACHE', 'Memória pequena e muito rápida dentro do processador. Guarda os dados usados agora para a CPU não esperar a RAM.'],
+    ['PLACA', 'Peça com circuitos onde os componentes são montados, como a placa-mãe ou a placa de vídeo.'],
+    ['FONTE', 'Transforma a energia da tomada em tensões menores (12 V, 5 V, 3,3 V) para alimentar o PC. É medida em watts.'],
+    ['DISCO', 'Onde os arquivos ficam guardados: pode ser um HD, com discos girando, ou um SSD, sem partes móveis.'],
+    ['TECLA', 'Cada botão do teclado. Algumas têm funções especiais, como Ctrl, Alt, Shift e a tecla Windows.'],
+    ['MOUSE', 'Dispositivo para apontar e clicar na tela. Tem botão esquerdo, direito e, quase sempre, uma rodinha de rolagem.'],
+    ['PIXEL', 'O menor ponto de uma imagem na tela. Uma tela Full HD tem 1920 × 1080 pixels.'],
+    ['CABOS', 'Levam energia e dados entre as peças: cabo de força, HDMI, USB, SATA, de rede…'],
+    ['PORTA', 'Encaixe para ligar um aparelho no PC, como a porta USB, a HDMI ou a de rede (RJ-45).'],
+    ['BYTES', 'Unidades de informação: 1 byte tem 8 bits e guarda, por exemplo, uma letra. 1 KB tem 1024 bytes.'],
+    ['LINUX', 'Sistema operacional livre e gratuito, muito usado em servidores, celulares Android e por programadores.'],
+    ['MODEM', 'Aparelho que conecta sua casa à internet da operadora, convertendo o sinal da linha (fibra, cabo) em dados.'],
+    ['VÍRUS', 'Programa malicioso que se espalha e prejudica o computador. Antivírus e atualizações ajudam a se proteger.'],
+    ['DADOS', 'Informações que o computador guarda e processa: textos, fotos, números, músicas.'],
+    ['LASER', 'Tipo de impressora que usa um feixe de luz e toner em pó. É rápida e econômica para imprimir textos.'],
+    ['TONER', 'Pó de tinta usado nas impressoras a laser. Fica num cartucho que se troca quando acaba.'],
+    ['NUVEM', 'Guardar arquivos ou usar programas em servidores da internet, como Google Drive e OneDrive, em vez de no seu PC.'],
+    ['LOGIN', 'Entrar numa conta digitando usuário e senha. O contrário é o logout (sair).'],
+    ['SENHA', 'Palavra secreta que protege uma conta. Boas senhas são longas e misturam letras, números e símbolos.'],
+    ['CLOCK', 'A frequência do processador, medida em GHz: quantos bilhões de ciclos ele faz por segundo.'],
+    ['TURBO', 'Modo em que o processador aumenta o clock sozinho por um tempo, quando precisa de mais desempenho.'],
+    ['PASTA', 'A pasta térmica fica entre o processador e o cooler e ajuda a passar o calor. No sistema, pasta também é onde os arquivos ficam organizados.'],
+    ['PINOS', 'Os "perninhas" de metal que ligam o processador ao soquete da placa-mãe. Entortar um pino pode impedir o PC de ligar.'],
+    ['SINAL', 'A informação que viaja pelo cabo ou pelo ar, como o sinal de vídeo para o monitor ou o sinal do Wi-Fi.'],
+    ['VÍDEO', 'A placa de vídeo (GPU) desenha as imagens na tela. É a peça mais importante para jogos e edição.'],
+    ['ÁUDIO', 'O som do computador. A placa de som (normalmente embutida na placa-mãe) liga caixas, fones e microfone.'],
+    ['DRIVE', 'Unidade que lê ou grava dados, como o drive de DVD ou o "drive C:" do Windows.'],
+    ['FLASH', 'Memória que guarda dados mesmo sem energia. Está nos pendrives, cartões de memória e SSDs.'],
+    ['WATTS', 'Unidade de potência. A fonte do PC é escolhida pelos watts: precisa sobrar uma folga para todas as peças.'],
+    ['VOLTS', 'Unidade de tensão elétrica. A fonte entrega 12 V, 5 V e 3,3 V para as peças do computador.'],
+    ['CARGA', 'A quantidade de energia na bateria do notebook ou do celular, mostrada em porcentagem.'],
+    ['FIBRA', 'A fibra óptica leva a internet por pulsos de luz dentro de um fio de vidro: é rápida e estável.'],
+    ['TORRE', 'Gabinete em pé, o formato mais comum do PC de mesa. Guarda a placa-mãe, a fonte e as outras peças.'],
+    ['BAIAS', 'Espaços do gabinete onde se encaixam HDs, SSDs e drives de DVD.'],
+    ['PILHA', 'A pilha (bateria) CMOS, na placa-mãe, mantém o relógio e as configurações da BIOS com o PC desligado.'],
+    ['FALHA', 'Quando algo dá errado, como uma peça com defeito ou um programa que trava. O diagnóstico procura a causa.'],
+    ['SETOR', 'A menor parte de um disco que pode ser lida ou gravada. Setores defeituosos podem corromper arquivos.'],
+    ['BANDA', 'A largura de banda: quanto dado passa por segundo numa conexão ou num barramento, como a internet de 500 Mbps.'],
+    ['CORES', 'Núcleos do processador. Cada core trabalha numa tarefa ao mesmo tempo, então mais cores ajudam a fazer várias coisas.'],
+    ['TINTA', 'Usada nas impressoras jato de tinta, que soltam gotinhas no papel. Boas para imprimir fotos coloridas.'],
+    ['BOTÃO', 'O botão power liga o PC. Segurar por uns 5 segundos força o desligamento quando tudo trava.'],
+    ['RESET', 'Reiniciar. O botão reset do gabinete reinicia o PC na hora, sem desligar a energia.'],
+    ['SLOTS', 'Encaixes da placa-mãe para pentes de memória RAM, placas de vídeo (PCIe) e SSDs M.2.'],
+    ['CHIPS', 'Circuitos integrados: pequenas peças de silício com milhões de transistores, como o processador e a memória.'],
+    ['TELAS', 'Monitores e displays. Os mais comuns são de LCD com LED ou OLED, e são medidos em polegadas.'],
+    ['REDES', 'Computadores ligados entre si para trocar dados, por cabo ou por Wi-Fi. A internet é uma rede de redes.'],
+    ['BARRA', 'A barra de tarefas, no rodapé do Windows, mostra o Iniciar, os programas abertos e o relógio.']
+  ];
+  MH.route('termo', 'TermoTeco', el => TermoTeco(el, {
+    app: MH, id: 'mounthard', nome: 'MountHard', secao: 'Jogo de palavras · Hardware', idioma: 'pt', palavras: PALAVRAS
+  }));
+})();
