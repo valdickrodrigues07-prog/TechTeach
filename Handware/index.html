@@ -7,21 +7,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="os.css">
+<link rel="stylesheet" href="atalhos.css">
 </head>
 <body>
 <div class="w">
 <header class="top" id="topo">
 <i class="prog" id="prog" aria-hidden="true"></i>
 <a class="brand" href="#topo"><b>Tech Teach</b><span>Games · Handware</span></a>
-<nav><a href="#mouse">1 · Mouse</a><a href="#teclado">2 · Teclado</a><a href="#digitar">3 · Texto</a></nav>
+<nav><a href="#mouse">1 · Mouse</a><a href="#teclado">2 · Teclado</a><a href="#digitar">3 · Texto</a><a href="#atalhos">4 · Atalhos</a></nav>
 </header>
 <main>
 <section class="hero">
 <div class="intro">
 <p class="kick">Informática básica, na prática</p>
 <h1 aria-label="Aprenda mouse e teclado jogando.">Aprenda mouse e teclado <span class="type" aria-hidden="true"><span id="tw">jogando.</span></span></h1>
-<p>Três jogos curtos para quem está começando no computador. No primeiro você acerta alvos com o botão esquerdo e o direito do mouse. No segundo digita palavras de informática antes que elas toquem o chão. No terceiro, digita um texto contra o relógio com um teclado desenhado na tela. Sem cadastro, sem anúncios, no seu ritmo.</p>
-<div class="cta"><a class="go" href="#mouse">Começar a jogar ↓</a><ul class="chips"><li><b data-n="3">3</b> jogos</li><li><b data-n="24">24</b> níveis</li><li><b>0</b> anúncios</li></ul></div>
+<p>Três jogos curtos para quem está começando no computador. No primeiro você acerta alvos com o botão esquerdo e o direito do mouse. No segundo digita palavras de informática antes que elas toquem o chão. No terceiro, digita um texto contra o relógio com um teclado desenhado na tela. E, para consultar quando quiser, uma aba com centenas de atalhos de teclado explicados. Sem cadastro, sem anúncios, no seu ritmo.</p>
+<div class="cta"><a class="go" href="#mouse">Começar a jogar ↓</a><ul class="chips"><li><b data-n="3">3</b> jogos</li><li><b data-n="24">24</b> níveis</li><li><b id="atotal">550+</b> atalhos</li><li><b>0</b> anúncios</li></ul></div>
 </div>
 <div class="art" id="art" aria-hidden="true"><i class="cap c1" data-k="t">T</i><i class="cap c2" data-k="e">E</i><i class="cap c3" data-k="c">C</i><i class="cap c4" data-k="h">H</i><svg class="pet" viewBox="0 0 40 56"><path class="lb" d="M20 2A16 16 0 0 0 4 18v6h16z"/><path class="rb" d="M20 2a16 16 0 0 1 16 16v6H20z"/><path d="M4 24h32v14a16 16 0 0 1-32 0z"/></svg></div>
 <div class="tips">
@@ -53,11 +54,32 @@
 <div class="kbd" id="kbd" aria-hidden="true"></div>
 <p class="note" id="dnote" hidden>Este jogo precisa de um teclado de verdade; no celular, só com teclado físico.</p>
 </section>
+
+<section class="game" id="atalhos">
+<div class="gh"><span class="num">4</span><div><h2>Atalhos</h2><p>Os atalhos de teclado do Windows 11, do macOS, do Office, do navegador e de outros programas, cada um com a explicação do que faz. Busque pelo que você quer fazer ("copiar", "print", "negrito") ou pela tecla ("Ctrl+Z"). A estrela ★ marca os essenciais, que vale a pena decorar primeiro.</p></div></div>
+<div class="atop">
+<label class="abus"><span class="sr">Buscar atalho</span><input id="aq" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar: copiar, print, negrito, Ctrl+Z…"></label>
+<button type="button" class="adet" id="adet" aria-pressed="false" title="Aperte uma combinação de teclas e veja o que ela faz">⌨ Detector de atalhos</button>
+</div>
+<p class="adett" id="adett" aria-live="polite" hidden></p>
+<div class="modes" id="acat" role="group" aria-label="Categoria de atalhos"></div>
+<div class="aop">
+<span class="aseg"><span>Meu computador</span><span class="seg" id="asis" role="group" aria-label="Sistema"><button type="button" data-v="w">⊞ Windows</button><button type="button" data-v="m">⌘ Mac</button></span></span>
+<span class="aseg" id="alangw"><span>Office em</span><span class="seg" id="alang" role="group" aria-label="Idioma do Office"><button type="button" data-v="pt">Português</button><button type="button" data-v="en">Inglês</button></span></span>
+<label class="achk"><input type="checkbox" id="aess"> Só os essenciais ★</label>
+<span class="aseg"><span>Ver em</span><span class="seg" id="aview" role="group" aria-label="Modo de exibição"><button type="button" data-v="l">☰ Lista</button><button type="button" data-v="c">▦ Cartões</button></span></span>
+<span class="acount" id="an" aria-live="polite"></span>
+</div>
+<div class="aban" id="aban"></div>
+<div class="alist" id="alist"></div>
+</section>
 </main>
 <footer>Tech Teach · São Paulo · Learn. Develop. Innovate.<br>Seus recordes ficam salvos só neste navegador.</footer>
 </div>
 <script src="os.js"></script>
 <script src="script.js"></script>
+<script src="atalhos-dados.js"></script>
+<script src="atalhos.js"></script>
 <script src="fx.js"></script>
 </body>
 </html>

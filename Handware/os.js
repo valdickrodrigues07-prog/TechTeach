@@ -41,7 +41,7 @@ const MAPA={
 2:()=>'<div class="jan cheia nav" data-n><div class="abas"><span class="aba">'+I.tt+'Portal Tech Teach '+line('M4 4l8 8M12 4l-8 8',11)+'</span>'+line('M8 3v10M3 8h10',13)+ctl()+'</div>'
  +'<div class="end">'+line('M10 3L5 8l5 5')+line('M6 3l5 5-5 5')+line('M13 8a5 5 0 1 1-2-4M11 1v3.5H7.5')+'<span class="url">'+line('M4 7h8v6H4zM5.5 7V5a2.5 2.5 0 0 1 5 0v2',12)+'www.techteach.com.br</span>'+line('M8 2l1.8 4 4.2.4-3.2 2.8 1 4.2L8 11.2 4.2 13.4l1-4.2L2 6.4 6.2 6z')+'</div>'
  +'<div class="pag" data-i="7"><div class="topo">'+I.tt+'<b>TechTeach</b>'+bt(0,'campo',line('M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.5 10.5l3.5 3.5',14)+'Pesquisar…')+bt(1,'btn pri','Entrar')+'</div>'
- +'<div class="col"><div>'+bt(2,'link grande','Notícias do dia')+'<p>A Tech Teach abriu novas turmas de informática.<br>Copie este '+bt(3,'sel','texto selecionado')+' para praticar.</p>'+bt(4,'quadro',capa+'<span>Foto da capa</span>')+'</div>'
+ +'<div class="col"><div>'+bt(2,'link grande','Notícias do dia')+'<p>A Tech Teach abriu novas turmas de '+bt(8,'palavra','informática')+'.<br>Copie este '+bt(3,'sel','texto selecionado')+' para praticar.</p>'+bt(4,'quadro',capa+'<span>Foto da capa</span>')+'</div>'
  +'<div class="produto"><img src="../Menu/Teco.svg" alt=""><b>Apostila do Teco</b><span>R$ 19,90</span>'+bt(5,'btn ouro','Comprar')+'</div></div>'
  +'<div class="pe">© Tech Teach '+bt(6,'link','Contato')+'</div><span class="dica">espaço em branco</span></div></div>',
 
@@ -54,16 +54,72 @@ const MAPA={
 4:()=>janela('cheia edi','Carta.docx',I.word,'<div class="rap">'+bt(0,'cbt',line('M3 2h8l3 3v9H3zM5 2v4h6V2M5 14V9h7v5')+'Salvar')+bt(2,'cbt',line('M6 3L2.5 6.5 6 10M3 6.5h7a3.5 3.5 0 0 1 0 7H7')+'Desfazer')+bt(3,'cbt',line('M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z')+'Imprimir')+'</div>'
  +'<div class="guias"><span class="on">Página Inicial</span><span>Inserir</span><span>Layout</span><span>Revisão</span><span>Exibir</span></div>'
  +'<div class="faixa"><span class="caixa">Aptos ▾</span><span class="caixa">12 ▾</span>'+bt(1,'cbt','<b>N</b> Negrito')+'<span><i>I</i></span><span><u>S</u></span><i class="div"></i>'+line('M2 3h12M2 6.5h8M2 10h12M2 13.5h8')+line('M2 3h12M4 6.5h8M2 10h12M4 13.5h8')+line('M6 4h8M6 8h8M6 12h8M2.5 4h.5M2.5 8h.5M2.5 12h.5')+'</div>'
- +'<div class="mesa"><div class="folha">'+bt(8,'logo',I.tt+'<span>Logo da empresa</span>')+'<p>'+bt(5,'sel','Prezado cliente,')+'</p><p>Confirmamos o '+bt(6,'erro','recebimeto')+' do seu pedido de matrícula.<br>Em breve enviaremos o calendário das aulas.</p>'+bt(7,'vazio','<i class="cursor"></i>parágrafo em branco')+'<p>Atenciosamente,<br>Equipe Tech Teach</p></div></div>'
+ +'<div class="mesa"><div class="folha">'+bt(8,'logo',I.tt+'<span>Logo da empresa</span>')+'<p>'+bt(5,'sel','Prezado cliente,')+'</p><p>Confirmamos o '+bt(6,'erro','recebimeto')+' do seu pedido de matrícula.<br>Em breve enviaremos o calendário das aulas.</p>'+bt(7,'vazio','<i class="cursor"></i>parágrafo em branco')+'<p>'+bt(9,'palavra','Atenciosamente')+',<br>Equipe Tech Teach</p></div></div>'
  +'<div class="status">Página 1 de 1 · Português (Brasil)<span>100%</span></div>',4)
 };
 
 /* O que o "computador" faz quando o clique está certo */
-const OPC={arq:['Abrir','Recortar','Copiar','Renomear','Excluir','Propriedades'],img:['Visualizar','Copiar imagem','Salvar imagem como…','Tamanho e corte'],
- vazio:['Exibir','Classificar por','Atualizar','Colar','Novo ▸'],pag:['Voltar','Atualizar','Salvar como…','Imprimir'],sel:['Copiar','Recortar','Colar','Pesquisar'],erro:['recebimento','Ignorar tudo','Adicionar ao dicionário'],lixo:['Abrir','Esvaziar Lixeira','Propriedades']},
+/* Menus do botão direito, com o atalho de teclado de cada opção (o mesmo da aba Atalhos) */
+const OPC={arq:[['📂','Abrir','Enter'],['✂️','Recortar','Ctrl+X'],['📋','Copiar','Ctrl+C'],['✏️','Renomear','F2'],['🗑️','Excluir','Delete'],['ℹ️','Propriedades','Alt+Enter']],
+ img:[['🔍','Abrir imagem em nova aba',''],['📋','Copiar imagem',''],['💾','Salvar imagem como…',''],['✂️','Tamanho e corte','']],
+ vazio:[['👁️','Exibir','▸'],['↕️','Classificar por','▸'],['🔄','Atualizar','F5'],['📋','Colar','Ctrl+V'],['➕','Novo','▸']],
+ pag:[['⬅️','Voltar','Alt+←'],['🔄','Recarregar','Ctrl+R'],['💾','Salvar como…','Ctrl+S'],['🖨️','Imprimir…','Ctrl+P']],
+ sel:[['📋','Copiar','Ctrl+C'],['✂️','Recortar','Ctrl+X'],['📌','Colar','Ctrl+V'],['🔎','Pesquisar na web','']],
+ erro:[['✅','recebimento',''],['🙈','Ignorar tudo',''],['📖','Adicionar ao dicionário','']],
+ lixo:[['📂','Abrir',''],['🧹','Esvaziar Lixeira',''],['ℹ️','Propriedades','']]},
 MENU={1:{2:'arq',3:'lixo',5:'img',9:'vazio'},2:{3:'sel',4:'img',7:'pag'},3:{6:'arq',7:'arq',8:'arq',9:'vazio'},4:{5:'sel',6:'erro',7:'sel',8:'img'}},
 AVISO={1:{0:'📁 Pasta Fotos aberta',1:'🌐 Navegador aberto',4:'Janela fechada',6:'🔗 Abrindo o link…',7:'💾 Documento salvo'},2:{0:'🔎 Pronto para digitar',1:'👤 Entrando…',2:'📰 Abrindo a notícia…',5:'🛒 Adicionado ao carrinho',6:'✉️ Abrindo Contato…'},
  3:{0:'⬅️ Pasta anterior',1:'📁 Nova pasta criada',2:'Janela fechada',3:'📁 Abrindo Fotos…',4:'📁 Abrindo Músicas…',5:'📁 Abrindo Trabalhos…'},4:{0:'💾 Documento salvo',1:'Negrito ativado',2:'↩️ Ação desfeita',3:'🖨️ Enviando para a impressora…',4:'Documento fechado'}};
+/* Clique duplo abre uma janelinha de verdade; arrastar mostra o resultado */
+const ABRE={1:{0:['Fotos',I.pasta,'fotos'],1:['Navegador',I.web,'web']},3:{3:['Fotos',I.pasta,'fotos'],4:['Músicas',I.nota,'musica'],5:['Trabalhos',I.pasta,'docs']}},
+PALAVRA={2:8,4:9},
+ARRASTA={1:{10:['🗑️ Carta.txt foi para a Lixeira',3]},3:{10:['📁 Lista.txt agora está em Trabalhos',5],11:['📁 Planilha.xlsx agora está em Trabalhos',5]}};
+function janelinha(a,x,y){
+ const cor=['#F4C430','#0B7A69','#D9431B','#2b63b8','#9fd4ee','#C9A24B'];
+ const corpo={
+  fotos:'<div class="jfotos">'+cor.map((c,j)=>'<i style="background:linear-gradient('+(40+j*50)+'deg,'+c+','+cor[(j+2)%6]+')"></i>').join('')+'</div>',
+  web:'<div class="jweb"><span class="url">www.techteach.com.br</span><b>Bem-vindo ao Portal Tech Teach</b><i></i><i></i><i class="c"></i></div>',
+  musica:'<div class="jlista">'+['Abertura das aulas','Ritmo do teclado','Clique e som'].map((t,j)=>'<span>♪ '+t+'<small>3:0'+(j+2)+'</small></span>').join('')+'</div>',
+  docs:'<div class="jdocs">'+[I.word,I.xls,I.pdf,I.txt].map(ic=>'<span>'+ic+'</span>').join('')+'</div>'
+ }[a[2]];
+ const el=document.createElement('div');el.className='pop janelinha';
+ el.style.transformOrigin=(x-260)+'px '+(y-110)+'px';
+ el.innerHTML='<div class="tit">'+a[1]+'<span>'+a[0]+'</span>'+ctl()+'</div>'+corpo;
+ os.appendChild(el);
+ setTimeout(()=>el.classList.add('sai'),1250);setTimeout(()=>el.remove(),1550);
+}
+/* Seleção, dica, cartão de tarefa e arrastar */
+function selecionar(el){if(!os)return;os.querySelectorAll('.selec').forEach(e=>e.classList.remove('selec'));if(el)el.classList.add('selec')}
+function dica(el){if(el)el.classList.add('brilho')}
+function limpaDicas(){if(os)os.querySelectorAll('.brilho,.selec').forEach(e=>e.classList.remove('brilho','selec'))}
+function tarefa(txt,n,T,need,mostra){
+ if(!os)return;
+ let c=os.querySelector('.tarefa');
+ if(!txt){if(c)c.remove();return}
+ if(!c){c=document.createElement('div');c.className='tarefa';c.setAttribute('data-n','');os.appendChild(c)}
+ const ic={L:'<i class="mb L"></i>',R:'<i class="mb R"></i>',D:'<i class="mb L"></i><b>2×</b>',A:'<i class="mb L"></i><b>↔</b>'}[need];
+ c.innerHTML='<span class="tn">'+n+'/'+T+'</span>'+(mostra?ic:'<i class="mb"></i>')+'<span class="tt">'+txt+'</span>';
+ c.classList.remove('nova');void c.offsetWidth;c.classList.add('nova');
+}
+function arrastar(src,dst,ev,fim){
+ if(!os)return;
+ ev.preventDefault();
+ const r=os.getBoundingClientRect(),q=src.getBoundingClientRect(),
+  dx=(ev.clientX-q.left)/k,dy=(ev.clientY-q.top)/k,
+  g=src.cloneNode(true),alvo=os.querySelector('[data-i="'+dst+'"]');
+ g.removeAttribute('data-i');g.classList.add('fantasma');g.classList.remove('selec','brilho');g.style.width=q.width/k+'px';
+ const pos=e=>{g.style.left=(e.clientX-r.left)/k-dx+'px';g.style.top=(e.clientY-r.top)/k-dy+'px'};
+ pos(ev);os.appendChild(g);src.classList.add('arrastando');
+ let moveu=false;const x0=ev.clientX,y0=ev.clientY;
+ const sobre=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return !!(t&&alvo&&alvo.contains(t))};
+ function mv(e){if(Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>6)moveu=true;pos(e);if(alvo)alvo.classList.toggle('alvodrop',moveu&&sobre(e));e.preventDefault()}
+ function up(e){
+  removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+  const ok=moveu&&sobre(e);g.remove();src.classList.remove('arrastando');if(alvo)alvo.classList.remove('alvodrop');
+  fim(ok?'ok':moveu?'fora':'parado',e.clientX,e.clientY);
+ }
+ addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
 const st=document.querySelector('#ms'),sec=document.querySelector('#mouse'),fsb=document.querySelector('#mfs');
 let os=null,k=1,mapa=0;
 function fx(i,cx,cy){
@@ -71,9 +127,12 @@ function fx(i,cx,cy){
  const r=os.getBoundingClientRect(),x=(cx-r.left)/k,y=(cy-r.top)/k,m=MENU[mapa][i],el=document.createElement('div');
  os.querySelectorAll('.pop').forEach(e=>e.remove());
  if(mapa==1&&i==8){el.className='pop inicio';el.innerHTML='<span class="url">Pesquisar aplicativos e arquivos</span><b>Fixados</b><div>'+[[I.web,'Navegador'],[I.pasta,'Arquivos'],[I.word,'Editor'],[I.xls,'Planilhas'],[I.nota,'Músicas'],[I.lixo,'Lixeira'],[I.txt,'Notas'],[I.tt,'Aulas']].map(a=>'<span>'+a[0]+a[1]+'</span>').join('')+'</div><footer>👤 Aluno Tech Teach<span>⏻</span></footer>'}
- else if(m){el.className='pop ctx';el.innerHTML=OPC[m].map(t=>'<span>'+t+'</span>').join('');el.style.left=Math.max(4,Math.min(x,W-190))+'px';el.style.top=Math.max(4,Math.min(y,H-220))+'px'}
+ else if(ABRE[mapa]&&ABRE[mapa][i]){janelinha(ABRE[mapa][i],x,y);return}
+ else if(PALAVRA[mapa]==i){const w=os.querySelector('[data-i="'+i+'"]');w.classList.add('marcada');setTimeout(()=>w.classList.remove('marcada'),1300);el.className='pop aviso';el.innerHTML=I.tt+'<span><b>TechTeach OS</b>🔤 Palavra selecionada</span>'}
+ else if(ARRASTA[mapa]&&ARRASTA[mapa][i]){const a=ARRASTA[mapa][i],d=os.querySelector('[data-i="'+a[1]+'"]');if(d){d.classList.remove('pulo');void d.offsetWidth;d.classList.add('pulo')}el.className='pop aviso';el.innerHTML=I.tt+'<span><b>TechTeach OS</b>'+a[0]+'</span>'}
+ else if(m){el.className='pop ctx';el.innerHTML=OPC[m].map((t,j)=>'<span'+(j?'':' class="on"')+'><i>'+t[0]+'</i>'+t[1]+'<kbd>'+t[2]+'</kbd></span>').join('');el.style.left=Math.max(4,Math.min(x,W-250))+'px';el.style.top=Math.max(4,Math.min(y,H-230))+'px'}
  else{el.className='pop aviso';el.innerHTML=I.tt+'<span><b>TechTeach OS</b>'+AVISO[mapa][i]+'</span>'}
- os.appendChild(el);setTimeout(()=>el.remove(),1300);
+ os.appendChild(el);setTimeout(()=>el.remove(),m?1700:1500);
 }
 function fit(){
  st.classList.toggle('pc',!!mapa);
@@ -101,5 +160,5 @@ if(document.fullscreenEnabled){fsb.hidden=false;fsb.onclick=()=>document.fullscr
 setInterval(()=>{if(os)os.querySelector('.hora .h').textContent=hora()},10000);
 /* menus do jogo aparecem sempre com a tela alinhada à esquerda */
 new MutationObserver(()=>{st.scrollLeft=0}).observe(document.querySelector('#mo'),{childList:true});
-return {montar,limpar,fit,fx};
+return {montar,limpar,fit,fx,selecionar,dica,limpaDicas,tarefa,arrastar};
 })();

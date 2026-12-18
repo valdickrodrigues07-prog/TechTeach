@@ -1,6 +1,6 @@
 // Conecte os endereços dos jogos publicados nestas opções.
 const GAME_LINKS = {
-  handware: "https://valdickrodrigues07-prog.github.io/TechTeach/Digita%C3%A7%C3%A3o/",
+  handware: "https://valdickrodrigues07-prog.github.io/TechTeach/Handware/",
   teachtux: "https://valdickrodrigues07-prog.github.io/TechTeach/Programmer/",
   mounthard: "https://valdickrodrigues07-prog.github.io/TechTeach/MountHard/",
   farheavens: "https://valdickrodrigues07-prog.github.io/TechTeach/FarHeavens/"

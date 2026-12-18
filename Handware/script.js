@@ -6,10 +6,11 @@ if(matchMedia('(pointer:coarse)').matches)$('#touch').hidden=false;
 /* Jogo 1: Caça-Cliques */
 (()=>{
 const st=$('#ms'),ov=$('#mo'),mm=$('#mm'),mh=$('#mh'),mn=$('#mn'),me=$('#me'),mt=$('#mt'),mpB=$('#mp'),lvB=$('#lv'),
-nm={L:'esquerdo',R:'direito'},dica='Escolha o mapa e o nível e aperte Começar.',
+nm={L:'esquerdo',R:'direito',D:'esquerdo',A:'esquerdo'},dica='Escolha o mapa e o nível e aperte Começar.',
 MP=['Alvos livres','Área de trabalho','Página da internet','Pasta de arquivos','Editor de texto'],
 LV=[['Primeiros cliques','L',10,84,0],['Agora o direito','R',10,84,0],['Os dois botões','B',15,84,0],['Mais rápido','B',15,64,3000],['Mão firme','B',20,48,2000]],
-M1=[['Fotos',3,6,'L','p','Abrir a pasta Fotos'],['Navegador',3,38,'L','g','Abrir o programa Navegador'],['Carta.txt',17,6,'R','a','Ver as opções do arquivo Carta.txt (copiar, renomear)'],['Lixeira',17,38,'R','l','Ver as opções da Lixeira (esvaziar)'],['✕',91,9,'L','x','Fechar a janela'],['Foto da praia',45,22,'R','i','Ver as opções da imagem (copiar, salvar como)'],['Saiba mais',72,34,'L','t','Abrir o link Saiba mais'],['Salvar',72,50,'L','b','Salvar o documento'],['Iniciar',2,85,'L','b','Abrir o menu Iniciar'],['área vazia',45,69,'R','v','Ver as opções da área vazia (novo, atualizar)']],
+M1=[['Fotos',3,6,'D','p','Abrir a pasta Fotos (clique duplo)'],['Navegador',3,38,'D','g','Abrir o programa Navegador (clique duplo)'],['Carta.txt',17,6,'R','a','Ver as opções do arquivo Carta.txt (copiar, renomear)'],['Lixeira',17,38,'R','l','Ver as opções da Lixeira (esvaziar)'],['✕',91,9,'L','x','Fechar a janela'],['Foto da praia',45,22,'R','i','Ver as opções da imagem (copiar, salvar como)'],['Saiba mais',72,34,'L','t','Abrir o link Saiba mais'],['Salvar',72,50,'L','b','Salvar o documento'],['Iniciar',2,85,'L','b','Abrir o menu Iniciar'],['área vazia',45,69,'R','v','Ver as opções da área vazia (novo, atualizar)'],
+['Carta.txt',17,6,'A','a','Arrastar o arquivo Carta.txt até a Lixeira',0,2,3]],
 M2=[['Pesquisar…',8,22,'L','f','Clicar no campo de busca para digitar','width:44%'],
 ['Entrar',84,22,'L','b','Apertar o botão Entrar'],
 ['Notícias do dia',8,36,'L','t','Abrir o link Notícias do dia'],
@@ -17,17 +18,20 @@ M2=[['Pesquisar…',8,22,'L','f','Clicar no campo de busca para digitar','width:
 ['Foto da capa',8,50,'R','i','Ver as opções da imagem (salvar imagem como)'],
 ['Comprar',50,54,'L','b','Apertar o botão Comprar'],
 ['Contato',72,54,'L','t','Abrir o link Contato'],
-['espaço em branco',40,78,'R','v','Ver as opções da página (voltar, atualizar)','width:34%']],
+['espaço em branco',40,78,'R','v','Ver as opções da página (voltar, atualizar)','width:34%'],
+['informática',30,30,'D','w','Selecionar a palavra «informática» (clique duplo)']],
 M3=[['Voltar',4,12,'L','b','Voltar para a pasta anterior'],
 ['Nova pasta',16,12,'L','b','Apertar o botão Nova pasta'],
 ['✕',92,6,'L','x','Fechar a janela'],
-['Fotos',6,32,'L','p','Abrir a pasta Fotos'],
-['Músicas',26,32,'L','p','Abrir a pasta Músicas'],
-['Trabalhos',46,32,'L','p','Abrir a pasta Trabalhos'],
+['Fotos',6,32,'D','p','Abrir a pasta Fotos (clique duplo)'],
+['Músicas',26,32,'D','p','Abrir a pasta Músicas (clique duplo)'],
+['Trabalhos',46,32,'D','p','Abrir a pasta Trabalhos (clique duplo)'],
 ['Receita.pdf',6,58,'R','a','Ver as opções do arquivo Receita.pdf (renomear, excluir)'],
 ['Lista.txt',26,58,'R','a','Ver as opções do arquivo Lista.txt (copiar, enviar)'],
 ['Planilha.xlsx',46,58,'R','a','Ver as opções do arquivo Planilha.xlsx (copiar, recortar)'],
-['área vazia',68,40,'R','v','Ver as opções da pasta (novo, colar)','width:28%']],
+['área vazia',68,40,'R','v','Ver as opções da pasta (novo, colar)','width:28%'],
+['Lista.txt',26,58,'A','a','Arrastar o arquivo Lista.txt para dentro da pasta Trabalhos',0,7,5],
+['Planilha.xlsx',46,58,'A','a','Arrastar o arquivo Planilha.xlsx para dentro da pasta Trabalhos',0,8,5]],
 M4=[['Salvar',5,15,'L','b','Apertar o botão Salvar'],
 ['Negrito',17,15,'L','b','Apertar o botão Negrito'],
 ['Desfazer',31,15,'L','b','Desfazer a última ação'],
@@ -36,10 +40,12 @@ M4=[['Salvar',5,15,'L','b','Apertar o botão Salvar'],
 ['Prezado cliente,',16,36,'R','s','Copiar o texto selecionado (menu de opções)'],
 ['recebimeto',16,48,'R','e','Ver sugestões para a palavra com erro (sublinhada de vermelho)'],
 ['parágrafo em branco',16,62,'R','v','Ver as opções de colar neste parágrafo','width:36%'],
-['Logo da empresa',58,38,'R','i','Ver as opções da imagem (tamanho, cortar)']],
+['Logo da empresa',58,38,'R','i','Ver as opções da imagem (tamanho, cortar)'],
+['Atenciosamente',16,70,'D','w','Selecionar a palavra «Atenciosamente» (clique duplo)']],
 MS=[0,M1,M2,M3,M4];
-let DK=M1,mp=0,lv=0,n=0,err=0,t0=0,tgt=null,need='L',run=false,tk,tm,cur=-1,T=10,mode='L',sz=84,lim=0;
-const secs=()=>(performance.now()-t0)/1000,key=i=>'tt-m-'+mp+'-'+i;
+let errT=0,dbl={i:-1,t:0,tm:0},arr=false,DK=M1,mp=0,lv=0,n=0,err=0,t0=0,tgt=null,need='L',run=false,tk,tm,cur=-1,T=10,mode='L',sz=84,lim=0;
+const src=c=>DK[c]&&DK[c][3]=='A'?DK[c][7]:c,
+secs=()=>(performance.now()-t0)/1000,key=i=>'tt-m-'+mp+'-'+i;
 function ui(){
  mpB.innerHTML=MP.map((m,i)=>'<button type="button" data-k="'+i+'"'+(i==mp?' class="on"':'')+'>'+m+'</button>').join('');
  lvB.innerHTML=LV.map((l,i)=>'<button type="button" data-v="'+i+'"'+(i==lv?' class="on"':'')+'>Nível '+(i+1)+(ld(key(i))?' ✓':'')+'</button>').join('');
@@ -51,7 +57,8 @@ function build(){
 }
 function cfg(){[,mode,T,sz,lim]=LV[lv];if(mp)lim*=2}
 function menu(h,x,l,f){
- run=false;clearInterval(tk);clearTimeout(tm);if(tgt){tgt.remove();tgt=null}
+ run=false;clearInterval(tk);clearTimeout(tm);clearTimeout(dbl.tm);if(tgt){tgt.remove();tgt=null}
+ if(mp){TTOS.tarefa(null);TTOS.limpaDicas()}
  mm.setAttribute('class','mouse');
  ov.innerHTML='<h3>'+h+'</h3>'+x+'<button type="button" class="go" id="mgo">'+l+'</button>';
  ov.hidden=false;$('#mgo').onclick=f||go;
@@ -72,8 +79,10 @@ function next(){
  clearTimeout(tm);
  if(n>=T)return fin();
  if(mp){
-  const p=DK.map((d,i)=>i).filter(i=>i!=cur&&(mode=='B'||DK[i][3]==mode));
+  /* no nível só do esquerdo entram também clique duplo e arrastar, que usam o esquerdo */
+  const p=DK.map((d,i)=>i).filter(i=>i!=cur&&(mode=='B'||DK[i][3]==mode||mode=='L'&&/[DA]/.test(DK[i][3])));
   cur=p[Math.random()*p.length|0];need=DK[cur][3];mh.textContent=(n+1)+'. '+DK[cur][5];
+  errT=0;clearTimeout(dbl.tm);dbl.i=-1;TTOS.limpaDicas();TTOS.tarefa(DK[cur][5],n+1,T,need,mode!='B');
  }else{
   need=mode=='B'?(Math.random()<.5?'L':'R'):mode;
   if(!tgt){tgt=document.createElement('button');tgt.type='button';st.appendChild(tgt)}
@@ -81,24 +90,46 @@ function next(){
   tgt.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(4+Math.random()*(st.clientWidth-sz-8))+'px;top:'+(4+Math.random()*(st.clientHeight-sz-8))+'px';
   mh.textContent='Clique com o botão '+nm[need]+'.';
  }
- mm.setAttribute('class','mouse'+(mp&&mode=='B'?'':' '+need));mn.textContent=(n+1)+'/'+T;
- if(lim)tm=setTimeout(()=>{err++;me.textContent=err;n++;next();if(run)mh.textContent='Tempo esgotado. '+mh.textContent},lim);
+ mm.setAttribute('class','mouse'+(mp&&mode=='B'?'':' '+(need=='R'?'R':'L')));mn.textContent=(n+1)+'/'+T;
+ if(lim)tm=setTimeout(()=>{if(arr)return;err++;me.textContent=err;n++;next();if(run)mh.textContent='Tempo esgotado. '+mh.textContent},lim);
+}
+function acerto(e,i,ev){
+ const r=document.createElement('i');r.className='burst '+(need=='R'?'R':'L');
+ /* no computador, o efeito sai do ponto clicado; pelo teclado, do centro do item */
+ const q=e.getBoundingClientRect(),s=st.getBoundingClientRect(),p=mp&&ev&&/^pointer/.test(ev.type),
+ x=p?ev.clientX:q.left+q.width/2,y=p?ev.clientY:q.top+q.height/2;
+ r.style.left=x-s.left-st.clientLeft+st.scrollLeft-42+'px';r.style.top=y-s.top-st.clientTop-42+'px';
+ st.appendChild(r);setTimeout(()=>r.remove(),400);if(mp)TTOS.fx(i,x,y);n++;next();
+}
+function erro(e,msg){
+ err++;me.textContent=err;mh.textContent=msg;
+ if(e){e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad')}
+ /* depois de 2 erros na mesma tarefa, o item certo brilha */
+ if(mp&&++errT>=2)TTOS.dica(st.querySelector('[data-i="'+src(cur)+'"]'));
 }
 function press(b,i,ev){
- if(!run||!b)return;
- const e=mp?st.querySelector('[data-i="'+i+'"]'):tgt;
- if(mp?i==cur&&b==need:b==need){
-  const r=document.createElement('i');r.className='burst '+need;
-  /* no computador, o efeito sai do ponto clicado; pelo teclado, do centro do item */
-  const q=e.getBoundingClientRect(),s=st.getBoundingClientRect(),p=mp&&ev.type=='pointerdown',
-  x=p?ev.clientX:q.left+q.width/2,y=p?ev.clientY:q.top+q.height/2;
-  r.style.left=x-s.left-st.clientLeft+st.scrollLeft-42+'px';r.style.top=y-s.top-st.clientTop-42+'px';
-  st.appendChild(r);setTimeout(()=>r.remove(),400);if(mp)TTOS.fx(i,x,y);n++;next();
- }else{
-  err++;me.textContent=err;
-  mh.textContent=mp&&i!=cur?'Esse item é «'+DK[i][0]+'». A tarefa é: '+DK[cur][5]+'.':mp?'Item certo, mas use o botão '+nm[need]+(need=='L'?': ele abre e aperta.':': ele abre o menu de opções.'):'Esse alvo pede o botão '+nm[need]+'. Tente de novo.';
-  e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad');
+ if(!run||!b||arr)return;
+ const e=mp?st.querySelector('[data-i="'+i+'"]'):tgt,certo=mp?i==src(cur):true;
+ if(mp&&certo&&b=='L'&&need=='D'){
+  /* clique duplo: o primeiro clique só seleciona */
+  const agora=performance.now(),tarefa=cur;
+  if(ev.type=='click'||dbl.i==i&&agora-dbl.t<550){clearTimeout(dbl.tm);dbl.i=-1;return acerto(e,i,ev)}
+  TTOS.selecionar(e);clearTimeout(dbl.tm);dbl={i:i,t:agora,tm:setTimeout(()=>{if(run&&cur==tarefa){dbl.i=-1;mh.textContent='Quase! Para abrir, clique duas vezes seguidas, bem rápido, sem mexer o mouse.'}},560)};
+  return;
  }
+ if(mp&&certo&&b=='L'&&need=='A'){
+  if(ev.type!='pointerdown')return;
+  const tarefa=cur,dest=DK[cur][8];arr=true;TTOS.selecionar(e);
+  TTOS.arrastar(e,dest,ev,(res,x,y)=>{
+   arr=false;if(!run||cur!=tarefa)return;
+   if(res=='ok')return acerto(e,tarefa,{type:'pointerup',clientX:x,clientY:y});
+   if(res=='parado')mh.textContent='Segure o botão esquerdo apertado e arraste até «'+DK[dest][0]+'», só então solte.';
+   else erro(null,'Você soltou no lugar errado. Leve até «'+DK[dest][0]+'» e solte em cima dele.');
+  });
+  return;
+ }
+ if(mp?certo&&b==need:b==need)acerto(e,i,ev);
+ else erro(e,mp&&!certo?'Esse item é «'+DK[i][0]+'». A tarefa é: '+DK[cur][5]+'.':mp?'Item certo, mas '+(need=='D'?'clique duas vezes com o botão esquerdo.':need=='A'?'arraste com o botão esquerdo segurado.':'use o botão '+nm[need]+(need=='L'?': ele abre e aperta.':': ele abre o menu de opções.')):'Esse alvo pede o botão '+nm[need]+'. Tente de novo.');
 }
 function fin(){
  const s=secs(),k=key(lv),b=parseFloat(ld(k)),last=lv>=LV.length-1;let m='';
