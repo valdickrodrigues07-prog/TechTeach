@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mapa do site da Tech Teach para o Google. Ao criar uma seção nova, acrescente o endereço dela aqui. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://valdickrodrigues07-prog.github.io/TechTeach/Menu/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://valdickrodrigues07-prog.github.io/TechTeach/Lobby/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://valdickrodrigues07-prog.github.io/TechTeach/MountHard/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://valdickrodrigues07-prog.github.io/TechTeach/FarHeavens/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://valdickrodrigues07-prog.github.io/TechTeach/Handware/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://valdickrodrigues07-prog.github.io/TechTeach/Programmer/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+</urlset>

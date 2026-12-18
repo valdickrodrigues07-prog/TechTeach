@@ -1,0 +1,5 @@
+# Tech Teach: todas as páginas públicas podem ser rastreadas.
+User-agent: *
+Allow: /
+
+Sitemap: https://valdickrodrigues07-prog.github.io/TechTeach/sitemap.xml
