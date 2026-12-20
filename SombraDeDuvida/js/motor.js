@@ -102,7 +102,12 @@
       cabelo: '<path d="M30 48 Q28 22 50 22 Q72 22 70 48 Q74 70 64 78 L60 54 Q50 36 40 54 L36 78 Q26 70 30 48Z" fill="#14070f"/><circle cx="64" cy="52" r="1.8" fill="#f2c46b"/>',
       bigode: '<ellipse cx="44" cy="34" rx="5" ry="2.5" fill="#fff" opacity=".12"/><path d="M41 55 Q50 51 59 55 Q50 58 41 55Z" fill="#c9c1ad"/><path d="M33 72 h34 v6 h-34z" fill="#e9dcbc" opacity=".8"/><path d="M47 72 l3 5 l3 -5" fill="#1b1712"/>',
       jovem: '<path d="M34 40 L36 26 L42 32 L46 22 L51 30 L56 21 L59 31 L66 26 L66 40 Q50 30 34 40Z" fill="#0a0b10"/>',
-      sargento: '<path d="M33 34 Q50 22 67 34 L66 38 H34Z" fill="#1d2a44"/><rect x="31" y="36" width="38" height="4" rx="1" fill="#0c1220"/><circle cx="50" cy="30" r="3" fill="#f2c46b"/><path d="M44 58 Q50 61 56 58" stroke="#c9c1ad" stroke-width="1.6" fill="none"/>'
+      sargento: '<path d="M33 34 Q50 22 67 34 L66 38 H34Z" fill="#1d2a44"/><rect x="31" y="36" width="38" height="4" rx="1" fill="#0c1220"/><circle cx="50" cy="30" r="3" fill="#f2c46b"/><path d="M44 58 Q50 61 56 58" stroke="#c9c1ad" stroke-width="1.6" fill="none"/>',
+      oculos: '<path d="M35 40 Q36 27 50 27 Q64 27 65 40 Q58 32 50 33 Q42 32 35 40Z" fill="#090a0e"/><circle cx="44" cy="46" r="4.6" fill="none" stroke="#c9c1ad" stroke-width="1.4"/><circle cx="56" cy="46" r="4.6" fill="none" stroke="#c9c1ad" stroke-width="1.4"/><path d="M48.6 46 h2.8" stroke="#c9c1ad" stroke-width="1.2"/>',
+      coque: '<path d="M34 44 Q33 27 50 26 Q67 27 66 44 Q60 33 50 33 Q40 33 34 44Z" fill="#0a0b10"/><circle cx="50" cy="22" r="7" fill="#0a0b10"/><circle cx="58" cy="76" r="1.6" fill="#e9dcbc"/><circle cx="52" cy="78" r="1.6" fill="#e9dcbc"/><circle cx="46" cy="77" r="1.6" fill="#e9dcbc"/>',
+      lenco: '<path d="M31 50 Q29 25 50 25 Q71 25 69 50 Q71 64 64 70 L61 50 Q50 36 39 50 L36 70 Q29 64 31 50Z" fill="#100a0c"/><path d="M37 68 Q50 76 63 68 L59 80 Q50 84 41 80Z" fill="#b8332c"/><path d="M50 78 l-5 12 l6 -3z" fill="#8f2721"/>',
+      bone: '<path d="M34 38 Q35 25 50 25 Q65 25 66 38Z" fill="#1d2a44"/><path d="M34 38 H70 Q72 42 62 41 H34Z" fill="#0c1220"/><rect x="45" y="29" width="10" height="4" rx="1" fill="#f2c46b" opacity=".85"/><path d="M50 72 v18" stroke="#0c1220" stroke-width="3"/>',
+      barba: '<path d="M36 40 Q38 28 50 28 Q62 28 64 40 Q57 34 50 34 Q43 34 36 40Z" fill="#0a0b10"/><path d="M36 50 Q37 66 50 67 Q63 66 64 50 Q60 60 50 60 Q40 60 36 50Z" fill="#26201b"/><ellipse cx="45" cy="37" rx="4" ry="1.6" fill="#fff" opacity=".1"/>'
     };
     return `<svg viewBox="0 0 100 100" aria-hidden="true">
       <defs><radialGradient id="${id}" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="${cor}"/><stop offset="1" stop-color="#0a0d13"/></radialGradient></defs>
@@ -563,7 +568,7 @@
     painel.innerHTML = `
       <p class="dica-painel">Escolha <b>quem</b>, <b>como</b> e <b>a prova decisiva</b>. Cada acusação errada custa uma estrela de credibilidade (você tem <b id="cred-restante">${S.cred}</b>).</p>
       <form class="acusar" id="form-acusar">
-        <fieldset><legend>1. Quem matou ${esc(C.vitima || 'a vítima')}?</legend>
+        <fieldset><legend>1. ${esc(A.pergunta || `Quem matou ${C.vitima || 'a vítima'}?`)}</legend>
           <div class="opcoes">${C.suspeitos.map(s => `<label class="opcao"><input type="radio" name="quem" value="${s.id}">${retrato(s.retrato)}<span><b>${esc(s.nome)}</b><br><small>${esc(s.papel)}</small></span></label>`).join('')}</div>
         </fieldset>
         <fieldset><legend>2. Como foi?</legend>

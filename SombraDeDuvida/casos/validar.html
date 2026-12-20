@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Validador de casos | Sombra de Dúvida</title>
+<style>
+  body { margin: 0; padding: 24px; background: #0e1624; color: #e9dcbc; font: 15px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 8px; color: #f2c46b; }
+  .resumo { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .resumo span { background: #1c2739; padding: 6px 10px; border-radius: 6px; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li.erro { color: #ff8a80; }
+  li.aviso { color: #f2c46b; }
+  li.ok { color: #9fe0a8; }
+  .cena { position: relative; max-width: 760px; margin: 10px 0 24px; border: 1px solid #2a3548; }
+  .cena svg { display: block; width: 100%; height: auto; }
+  .hs { position: absolute; border: 1.5px dashed #ff5a4f; background: rgba(255, 90, 79, .12); box-sizing: border-box; }
+  .hs.oculto { border-color: #9fc0e8; background: rgba(159, 192, 232, .14); }
+  .hs b { position: absolute; left: 0; top: -17px; font: 600 11px/1 system-ui; background: #070b12; color: #fff; padding: 2px 4px; white-space: nowrap; }
+  code { color: #9fc0e8; }
+</style>
+</head>
+<body>
+<h1>Validador de casos</h1>
+<p>Use <code>validar.html?caso=002</code>. Ferramenta de autoria: confere o arquivo de dados do caso e mostra as cenas com os hotspots marcados (vermelho: visível; azul: oculto).</p>
+<div id="saida">Carregando…</div>
+<script>
+(function () {
+  const saida = document.getElementById('saida');
+  const id = new URLSearchParams(location.search).get('caso') || '001';
+  if (!/^\d{3}$/.test(id)) { saida.textContent = 'Número de caso inválido.'; return; }
+  const s = document.createElement('script');
+  s.src = 'dados/caso-' + id + '.js?v=' + Date.now();
+  s.onload = validar;
+  s.onerror = () => { saida.textContent = 'Não achei dados/caso-' + id + '.js.'; };
+  document.head.appendChild(s);
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function validar() {
+    const C = window.CASO, erros = [], avisos = [];
+    const E = m => erros.push(m), A = m => avisos.push(m);
+    if (!C) { saida.textContent = 'O arquivo não definiu window.CASO.'; return; }
+    for (const k of ['id', 'titulo', 'vitima', 'cidade', 'dificuldade', 'introducao', 'parceiro', 'pistas', 'cenas', 'suspeitos', 'deducoes', 'linha', 'acusacao', 'final', 'dicas'])
+      if (C[k] === undefined) E('Campo obrigatório ausente: ' + k);
+    if (erros.length) return mostrar(C, erros, avisos, null);
+    if (C.id !== id) E(`O id do caso (${C.id}) não bate com o arquivo (${id}).`);
+
+    const P = C.pistas, D = {};
+    const TIPOS = ['documento', 'objeto', 'depoimento'];
+    const RETRATOS = ['chapeu', 'cabelo', 'bigode', 'jovem', 'sargento', 'oculos', 'coque', 'lenco', 'bone', 'barba'];
+    for (const [pid, p] of Object.entries(P)) {
+      if (!p.nome || !p.texto) E(`Pista ${pid} sem nome ou texto.`);
+      if (!TIPOS.includes(p.tipo)) E(`Pista ${pid} com tipo inválido: ${p.tipo}`);
+      if (/importante|crucial|decisiv/i.test(p.texto)) A(`Pista ${pid}: o texto parece interpretar ("importante", "decisiva"…). Pistas devem ser neutras.`);
+    }
+    for (const d of C.deducoes) {
+      if (D[d.id] || P[d.id]) E(`ID repetido: ${d.id}`);
+      D[d.id] = d;
+    }
+    const existe = x => !!(P[x] || D[x]);
+
+    // Cenas e hotspots
+    const hs = {}, pistaDeHs = {};
+    C.cenas.forEach(c => {
+      if (!c.arte || !c.arte.includes('<svg')) E(`Cena ${c.id} sem arte SVG.`);
+      if (c.arte && !/viewBox="0 0 160 90"/.test(c.arte)) A(`Cena ${c.id}: o viewBox não é "0 0 160 90".`);
+      c.hotspots.forEach(h => {
+        if (hs[h.id]) E(`Hotspot repetido: ${h.id}`);
+        hs[h.id] = { ...h, cena: c.id };
+        if (!P[h.pista]) E(`Hotspot ${h.id} aponta para pista inexistente: ${h.pista}`);
+        else (pistaDeHs[h.pista] = pistaDeHs[h.pista] || []).push(h.id);
+        if (h.x < 0 || h.y < 0 || h.x + h.w > 160 || h.y + h.h > 90) E(`Hotspot ${h.id} sai do desenho (160 x 90).`);
+        if (h.w < 6 || h.h < 6) A(`Hotspot ${h.id} é pequeno (${h.w} x ${h.h}); fica difícil de clicar no celular.`);
+      });
+    });
+    // ids de SVG repetidos entre cenas
+    const idsSvg = {};
+    C.cenas.forEach(c => (c.arte.match(/\sid="([^"]+)"/g) || []).forEach(m => {
+      const i = m.slice(5, -1);
+      if (idsSvg[i] && idsSvg[i] !== c.id) E(`O id SVG "${i}" se repete nas cenas ${idsSvg[i]} e ${c.id}.`);
+      idsSvg[i] = c.id;
+    }));
+
+    // Suspeitos e falas
+    const falas = {}, efeitos = [];
+    const confereEfeito = (ef, onde) => {
+      if (!ef) return;
+      if (ef.pista && !P[ef.pista]) E(`${onde}: efeito com pista inexistente ${ef.pista}`);
+      if (ef.hotspot && !hs[ef.hotspot]) E(`${onde}: efeito com hotspot inexistente ${ef.hotspot}`);
+      if (ef.hotspot && hs[ef.hotspot] && !hs[ef.hotspot].oculto) A(`${onde}: revela o hotspot ${ef.hotspot}, que já é visível.`);
+    };
+    C.suspeitos.forEach(su => {
+      if (!RETRATOS.includes(su.retrato && su.retrato.tipo)) A(`Suspeito ${su.id}: tipo de retrato desconhecido (${su.retrato && su.retrato.tipo}).`);
+      if (!su.desvios || su.desvios.length < 2) A(`Suspeito ${su.id}: poucos desvios (respostas a pista errada).`);
+      if (!su.falas.some(f => f.contra)) A(`Suspeito ${su.id} não tem nenhuma mentira para desmentir.`);
+      su.falas.forEach(f => {
+        if (falas[f.id]) E(`Fala repetida: ${f.id}`);
+        falas[f.id] = { ...f, suspeito: su.id };
+        if (f.insistir) confereEfeito(f.insistir.efeito, `Fala ${f.id} (insistir)`);
+        if (f.contra) {
+          if (!f.contra.pistas || !f.contra.pistas.length) E(`Fala ${f.id}: contra sem pistas.`);
+          (f.contra.pistas || []).forEach(x => { if (!existe(x)) E(`Fala ${f.id}: contra cita ${x}, que não existe.`); });
+          if (!f.contra.resposta) E(`Fala ${f.id}: contra sem resposta.`);
+          confereEfeito(f.contra.efeito, `Fala ${f.id} (contra)`);
+        }
+      });
+    });
+
+    // Deduções
+    const pares = {};
+    C.deducoes.forEach(d => {
+      if (!existe(d.a) || !existe(d.b)) E(`Dedução ${d.id}: liga algo que não existe (${d.a} + ${d.b}).`);
+      if (d.a === d.b) E(`Dedução ${d.id}: liga um cartão a ele mesmo.`);
+      const k = [d.a, d.b].sort().join('+');
+      if (pares[k]) E(`As deduções ${pares[k]} e ${d.id} usam o mesmo par.`);
+      pares[k] = d.id;
+      if (!d.nome || !d.texto) E(`Dedução ${d.id} sem nome ou texto.`);
+    });
+
+    // Linha do tempo
+    (C.linha.requer || []).forEach(x => { if (!existe(x)) E(`linha.requer cita ${x}, que não existe.`); });
+    const evIds = new Set();
+    C.linha.eventos.forEach(e => { if (evIds.has(e.id)) E(`Evento repetido: ${e.id}`); evIds.add(e.id); if (!e.hora || !e.texto) E(`Evento ${e.id} sem hora ou texto.`); });
+    if (C.linha.eventos.length < 5) A('Linha do tempo curta (menos de 5 eventos).');
+
+    // Acusação
+    const ac = C.acusacao, culpado = C.suspeitos.find(s => s.id === ac.culpado);
+    if (!culpado) E(`Culpado inexistente: ${ac.culpado}`);
+    if (!P[ac.prova]) E(`Prova decisiva inexistente: ${ac.prova}`);
+    const certos = ac.como.filter(k => k.certo);
+    if (certos.length !== 1) E(`"como" precisa de exatamente 1 opção certa (tem ${certos.length}).`);
+    ac.como.filter(k => !k.certo).forEach(k => { if (!k.erro) E(`Opção ${k.id} errada sem texto de erro.`); });
+    C.suspeitos.filter(s => s.id !== ac.culpado).forEach(s => { if (!ac.errosSuspeito || !ac.errosSuspeito[s.id]) E(`Falta errosSuspeito para ${s.id}.`); });
+    if (!ac.erroProva) E('Falta erroProva.');
+
+    // Alcance: simula o jogo e vê o que dá para conseguir
+    const tem = new Set(), visiveis = new Set(Object.values(hs).filter(h => !h.oculto).map(h => h.id)), quebradas = new Set();
+    let mudou = true;
+    const aplica = ef => { if (!ef) return; if (ef.pista && !tem.has(ef.pista)) { tem.add(ef.pista); mudou = true; } if (ef.hotspot && !visiveis.has(ef.hotspot)) { visiveis.add(ef.hotspot); mudou = true; } };
+    while (mudou) {
+      mudou = false;
+      visiveis.forEach(h => { if (hs[h] && !tem.has(hs[h].pista)) { tem.add(hs[h].pista); mudou = true; } });
+      Object.values(falas).forEach(f => {
+        if (f.insistir) aplica(f.insistir.efeito);
+        if (f.contra && !quebradas.has(f.id) && f.contra.pistas.some(x => tem.has(x))) { quebradas.add(f.id); mudou = true; aplica(f.contra.efeito); }
+      });
+      C.deducoes.forEach(d => { if (!tem.has(d.id) && tem.has(d.a) && tem.has(d.b)) { tem.add(d.id); mudou = true; } });
+    }
+    Object.keys(P).forEach(x => { if (!tem.has(x)) E(`A pista ${x} nunca pode ser obtida.`); });
+    C.deducoes.forEach(d => { if (!tem.has(d.id)) E(`A dedução ${d.id} nunca pode ser feita.`); });
+    Object.values(falas).filter(f => f.contra).forEach(f => { if (!quebradas.has(f.id)) E(`A mentira ${f.id} nunca pode ser desmentida.`); });
+    Object.keys(hs).forEach(h => { if (!visiveis.has(h)) E(`O hotspot ${h} nunca aparece.`); });
+    Object.keys(P).forEach(x => {
+      const fontes = (pistaDeHs[x] || []).length + Object.values(falas).filter(f => (f.insistir && f.insistir.efeito && f.insistir.efeito.pista === x) || (f.contra && f.contra.efeito && f.contra.efeito.pista === x)).length;
+      if (fontes > 1) A(`A pista ${x} tem ${fontes} fontes.`);
+    });
+    // Uso das pistas
+    const usados = new Set([ac.prova, ...(C.linha.requer || [])]);
+    C.deducoes.forEach(d => { usados.add(d.a); usados.add(d.b); });
+    Object.values(falas).forEach(f => f.contra && f.contra.pistas.forEach(x => usados.add(x)));
+    Object.keys(P).forEach(x => { if (!usados.has(x)) A(`A pista ${x} não entra em nenhuma dedução, contradição ou prova (só cenário).`); });
+    C.deducoes.forEach(d => { if (!usados.has(d.id)) A(`A dedução ${d.id} não é usada depois (pode ser conclusão final, tudo bem).`); });
+
+    // Dicas
+    const Jtudo = { tem: () => true, quebrou: () => true, linhaOk: () => true, resolvido: () => true };
+    const Jnada = { tem: () => false, quebrou: () => false, linhaOk: () => false, resolvido: () => false };
+    C.dicas.forEach((d, i) => {
+      if (typeof d.feito !== 'function' || !d.vago || !d.direto) { E(`Dica ${i + 1} incompleta.`); return; }
+      try {
+        if (!d.feito(Jtudo)) E(`Dica ${i + 1} nunca fica feita.`);
+        if (d.feito(Jnada)) A(`Dica ${i + 1} já começa feita.`);
+      } catch (e) { E(`Dica ${i + 1} dá erro: ${e.message}`); }
+    });
+    const fontesDicas = C.dicas.map(d => d.feito.toString()).join(' ');
+    (fontesDicas.match(/(?:tem|quebrou)\('([^']+)'\)/g) || []).forEach(m => {
+      const x = m.replace(/.*\('|'\)/g, '');
+      if (m.startsWith('tem') && !existe(x)) E(`Dica cita ${x}, que não existe.`);
+      if (m.startsWith('quebrou') && !falas[x]) E(`Dica cita a fala ${x}, que não existe.`);
+    });
+    if (!/resolvido\(\)/.test(C.dicas[C.dicas.length - 1].feito.toString())) A('A última dica deveria ser feito: j => j.resolvido().');
+
+    mostrar(C, erros, avisos, { pistas: Object.keys(P).length, deducoes: C.deducoes.length, suspeitos: C.suspeitos.length, cenas: C.cenas.length, eventos: C.linha.eventos.length, dicas: C.dicas.length, hotspots: Object.keys(hs).length });
+  }
+
+  function mostrar(C, erros, avisos, n) {
+    let h = `<h2>Caso ${esc(C.id || '?')}: ${esc(C.titulo || '')}</h2>`;
+    if (n) h += `<div class="resumo">${Object.entries(n).map(([k, v]) => `<span>${k}: <b>${v}</b></span>`).join('')}</div>`;
+    h += `<h2>${erros.length} erro(s)</h2><ul>${erros.length ? erros.map(e => `<li class="erro">${esc(e)}</li>`).join('') : '<li class="ok">Nenhum erro. 🎉</li>'}</ul>`;
+    h += `<h2>${avisos.length} aviso(s)</h2><ul>${avisos.map(e => `<li class="aviso">${esc(e)}</li>`).join('') || '<li class="ok">Nenhum aviso.</li>'}</ul>`;
+    if (C.cenas) {
+      h += '<h2>Cenas e hotspots</h2>';
+      C.cenas.forEach(c => {
+        h += `<h3>${esc(c.nome)} <small>(${esc(c.id)})</small></h3><div class="cena">${c.arte}${c.hotspots.map(x =>
+          `<div class="hs ${x.oculto ? 'oculto' : ''}" style="left:${x.x / 1.6}%;top:${x.y / .9}%;width:${x.w / 1.6}%;height:${x.h / .9}%"><b>${esc(x.rotulo)}</b></div>`).join('')}</div>`;
+      });
+    }
+    saida.innerHTML = h;
+    document.title = `${erros.length ? '✗' : '✓'} Caso ${C.id} | Validador`;
+    window.RESULTADO = { erros, avisos, n };
+  }
+})();
+</script>
+</body>
+</html>
