@@ -3,9 +3,8 @@ const GAME_LINKS = {
   handware: "https://valdickrodrigues07-prog.github.io/TechTeach/Handware/",
   teachtux: "https://valdickrodrigues07-prog.github.io/TechTeach/Programmer/",
   mounthard: "https://valdickrodrigues07-prog.github.io/TechTeach/MountHard/",
-  farheavens: "https://valdickrodrigues07-prog.github.io/TechTeach/FarHeavens/"
-  // sombradeduvida: "https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/"
-  // ↑ ative quando o site do jogo estiver no ar e tire aria-disabled do botão no index.html
+  farheavens: "https://valdickrodrigues07-prog.github.io/TechTeach/FarHeavens/",
+  sombradeduvida: "https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/"
 };
 
 const notice = document.getElementById('notice');

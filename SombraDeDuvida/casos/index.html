@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Arquivo de casos: Modo Casos | Sombra de Dúvida | TECH TEACH</title>
+  <meta name="description" content="Escolha um caso e investigue: cenas de crime, mural de pistas, interrogatórios e acusação final. Jogo de lógica e dedução da TECH TEACH, grátis no navegador.">
+  <link rel="canonical" href="https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/casos/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tech Teach">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Arquivo de casos | Sombra de Dúvida">
+  <meta property="og:description" content="Casos de investigação para treinar o pensamento lógico.">
+  <meta property="og:url" content="https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/casos/">
+  <meta property="og:image" content="https://valdickrodrigues07-prog.github.io/TechTeach/Menu/logo.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='68' font-size='54' font-family='monospace' font-weight='700' text-anchor='middle' fill='%23f2c46b'%3E%3F%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="clima" aria-hidden="true">
+    <div class="neblina"></div>
+    <div class="chuva"></div>
+    <div class="clarao"></div>
+  </div>
+
+  <div class="casca">
+    <header class="topo">
+      <a class="marca" href="../" aria-label="Voltar à escolha de modo">
+        <span class="marca-tt">TT</span>
+        <span><small>Sombra de Dúvida</small><strong>← Modos</strong></span>
+      </a>
+    </header>
+
+    <main>
+      <section class="cabeca">
+        <span class="etiqueta">Modo Casos · Delegacia de Porto Cinza</span>
+        <h1>Arquivo de <span class="neon">casos</span></h1>
+        <p class="lead">Cada pasta é um crime diferente. Leia com atenção, desconfie de tudo e lembre: o culpado sempre deixa uma contradição.</p>
+      </section>
+
+      <section class="mesa" id="mesa" aria-label="Pastas de casos"></section>
+
+      <p class="rodape">Personagens, lugares e fatos são fictícios. O progresso fica salvo neste navegador.</p>
+    </main>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="dados/lista.js"></script>
+  <script>
+    (function () {
+      var ler = function (k, padrao) {
+        try { var v = localStorage.getItem('sombra:' + k); return v === null ? padrao : JSON.parse(v); } catch (e) { return padrao; }
+      };
+      var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var resolvidos = ler('resolvidos', {});
+      var mesa = document.getElementById('mesa');
+      var giros = ['-1.5deg', '1deg', '-.5deg', '1.8deg', '-1deg'];
+
+      mesa.innerHTML = window.SOMBRA_CASOS.map(function (c, i) {
+        var r = 'style="--r:' + giros[i % giros.length] + '"';
+        if (!c.pronto) {
+          return '<a class="pasta lacrada" href="#" data-lacrada ' + r + ' data-aba="CASO Nº ' + c.id + '">' +
+            '<h3>' + esc(c.titulo) + '</h3><p>' + esc(c.resumo) + '</p></a>';
+        }
+        var feito = resolvidos[c.id];
+        var andamento = ler('caso:' + c.id, null);
+        var selo = feito
+          ? '<span class="carimbo ok">Resolvido</span><span class="estrelas" aria-label="' + feito + ' de 3 distintivos">' + '★'.repeat(feito) + '<span style="opacity:.3">' + '★'.repeat(3 - feito) + '</span></span>'
+          : (andamento && andamento.pistas && andamento.pistas.length ? '<span class="carimbo">Em andamento</span>' : '<span class="carimbo">Confidencial</span>');
+        return '<a class="pasta" href="jogo.html?caso=' + c.id + '" ' + r + ' data-aba="CASO Nº ' + c.id + '">' +
+          '<span class="foto" aria-hidden="true"></span>' +
+          '<h3>' + esc(c.titulo) + '</h3><p>' + esc(c.resumo) + '</p>' +
+          '<span class="meta"><span>' + esc(c.dificuldade) + '</span><span>' + esc(c.duracao) + '</span></span>' +
+          '<div style="height:44px"></div>' + selo + '</a>';
+      }).join('');
+
+      var aviso = document.getElementById('aviso'), t;
+      mesa.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-lacrada]')) return;
+        e.preventDefault();
+        aviso.textContent = 'Essa pasta ainda está lacrada. Novos casos chegam em breve!';
+        aviso.classList.add('mostrar');
+        clearTimeout(t); t = setTimeout(function () { aviso.classList.remove('mostrar'); }, 3000);
+      });
+    })();
+  </script>
+</body>
+</html>

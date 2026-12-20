@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>Sombra de Dúvida: jogo de investigação e pensamento lógico | TECH TEACH</title>
+  <meta name="description" content="Jogo de investigação noir da TECH TEACH: examine cenas de crime, ligue pistas no mural, desmonte álibis e descubra o culpado usando pensamento lógico. Grátis, no navegador.">
+  <link rel="canonical" href="https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tech Teach">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Sombra de Dúvida | TECH TEACH">
+  <meta property="og:description" content="Na cidade onde a chuva nunca para, todo mundo esconde algo. Um jogo de investigação para treinar o pensamento lógico.">
+  <meta property="og:url" content="https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/">
+  <meta property="og:image" content="https://valdickrodrigues07-prog.github.io/TechTeach/Menu/logo.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070b12'/%3E%3Ctext x='50' y='68' font-size='54' font-family='monospace' font-weight='700' text-anchor='middle' fill='%23f2c46b'%3E%3F%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="lua" aria-hidden="true"></div>
+  <div class="cidade" aria-hidden="true">
+    <svg viewBox="0 0 1100 260" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <pattern id="win" width="48" height="36" patternUnits="userSpaceOnUse">
+          <rect x="4" y="6" width="5" height="8" fill="#f2c46b" opacity=".85"/>
+          <rect x="16" y="6" width="5" height="8" fill="#f2c46b" opacity=".12"/>
+          <rect x="28" y="6" width="5" height="8" fill="#f2c46b" opacity=".5"/>
+          <rect x="40" y="6" width="5" height="8" fill="#f2c46b" opacity=".08"/>
+          <rect x="4" y="24" width="5" height="8" fill="#f2c46b" opacity=".1"/>
+          <rect x="16" y="24" width="5" height="8" fill="#9fc0e8" opacity=".55"/>
+          <rect x="28" y="24" width="5" height="8" fill="#f2c46b" opacity=".08"/>
+          <rect x="40" y="24" width="5" height="8" fill="#f2c46b" opacity=".7"/>
+        </pattern>
+        <pattern id="win-far" width="30" height="26" patternUnits="userSpaceOnUse">
+          <rect x="4" y="5" width="3" height="5" fill="#cfd9ea" opacity=".35"/>
+          <rect x="14" y="5" width="3" height="5" fill="#cfd9ea" opacity=".06"/>
+          <rect x="22" y="16" width="3" height="5" fill="#f2c46b" opacity=".3"/>
+        </pattern>
+      </defs>
+      <path d="M0 260 V150 H40 V120 H70 V140 H110 V90 H130 V70 H150 V90 H170 V130 H220 V100 H260 V60 H268 V40 H276 V60 H290 V110 H340 V140 H380 V80 H420 V130 H470 V95 H520 V150 H560 V110 H590 V75 H600 V50 H610 V75 H640 V125 H700 V90 H740 V140 H790 V70 H830 V115 H880 V95 H920 V60 H930 V30 H940 V60 H960 V130 H1010 V100 H1060 V140 H1100 V260 Z" fill="#141d2c"/>
+      <path d="M0 260 V150 H40 V120 H70 V140 H110 V90 H130 V70 H150 V90 H170 V130 H220 V100 H260 V60 H268 V40 H276 V60 H290 V110 H340 V140 H380 V80 H420 V130 H470 V95 H520 V150 H560 V110 H590 V75 H600 V50 H610 V75 H640 V125 H700 V90 H740 V140 H790 V70 H830 V115 H880 V95 H920 V60 H930 V30 H940 V60 H960 V130 H1010 V100 H1060 V140 H1100 V260 Z" fill="url(#win-far)"/>
+      <path d="M0 260 V190 H50 V160 H95 V200 H130 V140 H150 V125 H185 V140 H200 V180 H250 V150 H300 V195 H340 V170 H360 V120 H372 V95 H384 V120 H400 V175 H450 V205 H490 V160 H540 V185 H580 V135 H630 V180 H680 V150 H700 V110 H720 V150 H760 V190 H800 V160 H850 V130 H870 V100 H880 V130 H900 V175 H950 V145 H1000 V185 H1050 V165 H1100 V260 Z" fill="#06090f"/>
+      <path d="M0 260 V190 H50 V160 H95 V200 H130 V140 H150 V125 H185 V140 H200 V180 H250 V150 H300 V195 H340 V170 H360 V120 H372 V95 H384 V120 H400 V175 H450 V205 H490 V160 H540 V185 H580 V135 H630 V180 H680 V150 H700 V110 H720 V150 H760 V190 H800 V160 H850 V130 H870 V100 H880 V130 H900 V175 H950 V145 H1000 V185 H1050 V165 H1100 V260 Z" fill="url(#win)" opacity=".5"/>
+      <rect class="janela-pisca" x="137" y="152" width="6" height="9" fill="#f2c46b"/>
+      <rect class="janela-pisca j2" x="365" y="132" width="6" height="9" fill="#f2c46b"/>
+      <rect class="janela-pisca j3" x="706" y="122" width="6" height="9" fill="#9fc0e8"/>
+      <rect class="janela-pisca j2" x="858" y="142" width="6" height="9" fill="#f2c46b"/>
+    </svg>
+  </div>
+  <div class="clima" aria-hidden="true">
+    <div class="neblina"></div>
+    <div class="chuva"></div>
+    <div class="chuva perto"></div>
+    <div class="clarao"></div>
+  </div>
+
+  <div class="casca">
+    <header class="topo">
+      <a class="marca" href="/TechTeach/Lobby/" aria-label="Voltar ao Lobby de jogos da TECH TEACH">
+        <span class="marca-tt">TT</span>
+        <span><small>Tech Teach · Games</small><strong>← Lobby</strong></span>
+      </a>
+    </header>
+
+    <main>
+      <section class="cabeca">
+        <span class="etiqueta">Investigação · Porto Cinza</span>
+        <h1>Sombra de <span class="neon">Dúvida</span></h1>
+        <p class="lead">Na cidade onde a chuva nunca para, todo mundo esconde algo. Escolha o seu tipo de investigação, detetive.</p>
+      </section>
+
+      <section class="modos" aria-label="Modos de jogo">
+        <a class="modo" href="casos/">
+          <span class="etiqueta"><span>Modo 01</span><span class="selo vivo">Disponível</span></span>
+          <h2>Modo <span class="neon">Casos</span></h2>
+          <p>Crimes na cidade chuvosa. Examine as cenas, ligue as pistas no mural com o fio vermelho, desmonte os álibis e aponte o culpado.</p>
+          <ul>
+            <li>Treina o pensamento lógico: dedução, contradição e eliminação</li>
+            <li>Cada caso é uma história completa e independente</li>
+            <li>De 20 a 30 minutos por caso</li>
+          </ul>
+          <span class="btn ambar entrar">Abrir o arquivo de casos →</span>
+          <svg class="modo-arte" viewBox="0 0 200 200" aria-hidden="true">
+            <rect x="34" y="62" width="120" height="96" rx="6" fill="#c39a53" stroke="#1b1712" stroke-width="4" transform="rotate(-8 94 110)"/>
+            <rect x="44" y="50" width="104" height="96" rx="3" fill="#efe7d3" stroke="#1b1712" stroke-width="3.5" transform="rotate(-3 96 98)"/>
+            <path d="M58 72h60M58 86h70M58 100h44" stroke="#9d9380" stroke-width="5" stroke-linecap="round" transform="rotate(-3 96 98)"/>
+            <path d="M58 114h36" stroke="#b8332c" stroke-width="5" stroke-linecap="round" transform="rotate(-3 96 98)"/>
+            <circle cx="134" cy="120" r="34" fill="rgba(159,192,232,.18)" stroke="#1b1712" stroke-width="9"/>
+            <circle cx="134" cy="120" r="34" fill="none" stroke="#d6b36c" stroke-width="4"/>
+            <path d="M158 146 L190 180" stroke="#1b1712" stroke-width="16" stroke-linecap="round"/>
+            <path d="M158 146 L190 180" stroke="#5b3f22" stroke-width="9" stroke-linecap="round"/>
+            <path d="M118 104 q10 -10 24 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+          </svg>
+        </a>
+
+        <a class="modo ciber bloqueado" href="#" data-breve aria-disabled="true">
+          <span class="etiqueta"><span>Modo 02</span><span class="selo breve">Em breve</span></span>
+          <h2>Modo <span class="neon-verde">Cibersegurança</span></h2>
+          <p>Crimes que deixam rastro na rede. Analise e-mails falsos, registros de acesso e senhas vazadas como um perito digital.</p>
+          <ul>
+            <li>Phishing, engenharia social, senhas e autenticação em dois fatores</li>
+            <li>Ficha do perito que explica cada conceito real</li>
+            <li>Em produção nos computadores da delegacia</li>
+          </ul>
+          <span class="btn entrar">Em breve</span>
+          <svg class="modo-arte" viewBox="0 0 200 200" aria-hidden="true">
+            <rect x="26" y="44" width="150" height="104" rx="8" fill="#0b1a1a" stroke="#1b1712" stroke-width="4"/>
+            <rect x="34" y="52" width="134" height="88" rx="4" fill="#062120" stroke="#2c6b5c" stroke-width="2"/>
+            <path d="M44 70 l10 8 -10 8" stroke="#6ff0c8" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M62 86h40" stroke="#6ff0c8" stroke-width="4" stroke-linecap="round"/>
+            <path d="M44 104h70M44 118h48" stroke="#2c6b5c" stroke-width="4" stroke-linecap="round"/>
+            <path d="M80 148 l-10 24 h62 l-10 -24" fill="#1b2a2a" stroke="#1b1712" stroke-width="4"/>
+            <rect x="122" y="96" width="44" height="40" rx="6" fill="#f2c46b" stroke="#1b1712" stroke-width="4"/>
+            <path d="M130 96 v-10 a14 14 0 0 1 28 0 v10" fill="none" stroke="#1b1712" stroke-width="5"/>
+            <circle cx="144" cy="114" r="5" fill="#1b1712"/><path d="M144 116 v10" stroke="#1b1712" stroke-width="4"/>
+          </svg>
+        </a>
+      </section>
+
+      <p class="rodape">TECH TEACH · Learn. Develop. Innovate. — Personagens, lugares e fatos são fictícios.</p>
+    </main>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      var aviso = document.getElementById('aviso'), t;
+      document.querySelectorAll('[data-breve]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          aviso.textContent = 'O Modo Cibersegurança está em produção. Enquanto isso, resolva os casos do Modo Casos!';
+          aviso.classList.add('mostrar');
+          clearTimeout(t); t = setTimeout(function () { aviso.classList.remove('mostrar'); }, 3200);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
