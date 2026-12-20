@@ -28,7 +28,7 @@ window.CASO = {
   },
 
   parceiro: {
-    nome: 'Sargento Nogueira',
+    nome: 'Sargento Teco',
     retrato: { tipo: 'sargento', cor: '#5a6b85' },
     boasVindas: 'A cena é sua, detetive. Examine tudo, aperte quem precisar e me chame se travar. Eu cuido do café.'
   },
