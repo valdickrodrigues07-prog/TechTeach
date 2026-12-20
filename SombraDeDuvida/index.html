@@ -100,22 +100,22 @@
           </svg>
         </a>
 
-        <a class="modo ciber bloqueado" href="#" data-breve aria-disabled="true">
-          <span class="etiqueta"><span>Modo 02</span><span class="selo breve">Em breve</span></span>
-          <h2>Modo <span class="neon-verde">Cibersegurança</span></h2>
-          <p>Crimes que deixam rastro na rede. Analise e-mails falsos, registros de acesso e senhas vazadas como um perito digital.</p>
+        <a class="modo ciber" href="ciber/">
+          <span class="etiqueta"><span>Modo 02</span><span class="selo vivo">Disponível</span></span>
+          <h2>Modo <span class="neon-azul">Cibersegurança</span></h2>
+          <p>Crimes que deixam rastro na rede. Entre no TecOS, o computador da perícia, e investigue e-mails falsos, logs de acesso e senhas vazadas.</p>
           <ul>
-            <li>Phishing, engenharia social, senhas e autenticação em dois fatores</li>
-            <li>Ficha do perito que explica cada conceito real</li>
-            <li>Em produção nos computadores da delegacia</li>
+            <li>Simulações de Wireshark, Nmap, WHOIS, VirusTotal, Splunk, John the Ripper e CyberChef</li>
+            <li>Phishing, fraude do CEO, senhas e autenticação em dois fatores</li>
+            <li>Ficha do perito com os conceitos reais e o perito Tux para dar dicas</li>
           </ul>
-          <span class="btn entrar">Em breve</span>
+          <span class="btn ambar entrar">Ligar o TecOS →</span>
           <svg class="modo-arte" viewBox="0 0 200 200" aria-hidden="true">
-            <rect x="26" y="44" width="150" height="104" rx="8" fill="#0b1a1a" stroke="#1b1712" stroke-width="4"/>
-            <rect x="34" y="52" width="134" height="88" rx="4" fill="#062120" stroke="#2c6b5c" stroke-width="2"/>
-            <path d="M44 70 l10 8 -10 8" stroke="#6ff0c8" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M62 86h40" stroke="#6ff0c8" stroke-width="4" stroke-linecap="round"/>
-            <path d="M44 104h70M44 118h48" stroke="#2c6b5c" stroke-width="4" stroke-linecap="round"/>
+            <rect x="26" y="44" width="150" height="104" rx="8" fill="#0b1220" stroke="#1b1712" stroke-width="4"/>
+            <rect x="34" y="52" width="134" height="88" rx="4" fill="#061226" stroke="#1f4f8a" stroke-width="2"/>
+            <path d="M44 70 l10 8 -10 8" stroke="#3d9bff" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M62 86h40" stroke="#3d9bff" stroke-width="4" stroke-linecap="round"/>
+            <path d="M44 104h70M44 118h48" stroke="#1f4f8a" stroke-width="4" stroke-linecap="round"/>
             <path d="M80 148 l-10 24 h62 l-10 -24" fill="#1b2a2a" stroke="#1b1712" stroke-width="4"/>
             <rect x="122" y="96" width="44" height="40" rx="6" fill="#f2c46b" stroke="#1b1712" stroke-width="4"/>
             <path d="M130 96 v-10 a14 14 0 0 1 28 0 v10" fill="none" stroke="#1b1712" stroke-width="5"/>
@@ -128,19 +128,5 @@
     </main>
   </div>
 
-  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-  <script>
-    (function () {
-      var aviso = document.getElementById('aviso'), t;
-      document.querySelectorAll('[data-breve]').forEach(function (el) {
-        el.addEventListener('click', function (e) {
-          e.preventDefault();
-          aviso.textContent = 'O Modo Cibersegurança está em produção. Enquanto isso, resolva os casos do Modo Casos!';
-          aviso.classList.add('mostrar');
-          clearTimeout(t); t = setTimeout(function () { aviso.classList.remove('mostrar'); }, 3200);
-        });
-      });
-    })();
-  </script>
 </body>
 </html>

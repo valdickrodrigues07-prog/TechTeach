@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#03060c">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <title>TecOS | Sombra de Dúvida | TECH TEACH</title>
+  <meta name="description" content="TecOS, o computador da perícia digital: investigue um golpe com ferramentas de cibersegurança.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2303060c'/%3E%3Cpath d='M50 16 L78 27 V50 C78 68 66 80 50 86 C34 80 22 68 22 50 V27Z' fill='none' stroke='%233d9bff' stroke-width='7'/%3E%3Crect x='38' y='48' width='24' height='18' rx='3' fill='%233d9bff'/%3E%3Cpath d='M43 48 V42 a7 7 0 0 1 14 0 V48' fill='none' stroke='%233d9bff' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/papel-de-parede.webp" type="image/webp">
+  <link rel="stylesheet" href="tecos.css">
+</head>
+<body class="tecos">
+  <!-- Boot -->
+  <div class="boot" id="boot" aria-live="polite">
+    <div class="boot-logo" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><path d="M50 8 L84 21 V48 C84 70 70 85 50 92 C30 85 16 70 16 48 V21Z" fill="none" stroke="#3d9bff" stroke-width="5"/><rect x="36" y="46" width="28" height="22" rx="4" fill="#3d9bff"/><path d="M42 46 V39 a8 8 0 0 1 16 0 V46" fill="none" stroke="#3d9bff" stroke-width="5"/><circle cx="50" cy="55" r="3.4" fill="#03060c"/><path d="M50 57 V62" stroke="#03060c" stroke-width="3"/></svg>
+      <strong>Tec<span>OS</span></strong>
+    </div>
+    <pre class="boot-log" id="boot-log"></pre>
+    <button class="boot-pular" id="boot-pular" type="button">Pular ›</button>
+  </div>
+
+  <!-- Login -->
+  <div class="login" id="login" hidden>
+    <form class="login-caixa" id="login-form" autocomplete="off">
+      <div class="login-avatar" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#0c1a2e" stroke="#3d9bff" stroke-width="3"/><circle cx="50" cy="40" r="15" fill="#3d9bff" opacity=".85"/><path d="M22 82 C26 62 40 58 50 58 C60 58 74 62 78 82" fill="#3d9bff" opacity=".85"/></svg>
+      </div>
+      <h1 id="login-nome">Perito</h1>
+      <p class="login-maquina" id="login-maquina">DELEGACIA-PC07</p>
+      <label class="sr-only" for="login-senha">Senha</label>
+      <div class="login-campo">
+        <input id="login-senha" type="password" placeholder="Senha" spellcheck="false" autocapitalize="off">
+        <button type="submit" aria-label="Entrar">➜</button>
+      </div>
+      <p class="login-erro" id="login-erro" role="alert"></p>
+    </form>
+    <div class="postit" aria-label="Bilhete colado no monitor">
+      <b>NÃO ESQUECER!!</b>
+      <span>senha: <code id="postit-senha"></code></span>
+      <small>(o Tux vai brigar comigo)</small>
+    </div>
+  </div>
+
+  <!-- Área de trabalho -->
+  <div class="desktop" id="desktop" hidden>
+    <div class="area" id="area">
+      <nav class="icones" id="icones" aria-label="Ícones da área de trabalho"></nav>
+    </div>
+    <div class="menu-tec" id="menu-tec" hidden role="menu" aria-label="Menu Tec"></div>
+    <div class="notificacoes" id="notificacoes" aria-live="polite"></div>
+    <footer class="barra" id="barra">
+      <button class="barra-tec" id="btn-tec" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-tec">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L84 21 V48 C84 70 70 85 50 92 C30 85 16 70 16 48 V21Z" fill="none" stroke="currentColor" stroke-width="9"/><rect x="36" y="46" width="28" height="22" rx="4" fill="currentColor"/></svg>
+        <span>Tec</span>
+      </button>
+      <div class="barra-janelas" id="barra-janelas" role="toolbar" aria-label="Janelas abertas"></div>
+      <div class="bandeja">
+        <button class="bandeja-btn" id="btn-evid" type="button" title="Relatório pericial">📎 <b id="cont-evid">0</b><span id="cont-evid-total"></span></button>
+        <span class="cred" id="cred" role="img"></span>
+        <button class="bandeja-btn" id="btn-tux" type="button" title="Falar com o Tux">🐧 Tux</button>
+        <span class="relogio" id="relogio"></span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="sis" id="sis" aria-labelledby="sis-titulo">
+    <div class="sis-corpo" id="sis-corpo"></div>
+    <div class="sis-botoes" id="sis-botoes"></div>
+  </dialog>
+
+  <script src="dados/lista.js"></script>
+  <script>
+    /* Carrega o caso pedido em ?caso=CNNN (só os prontos da lista), o núcleo do TecOS e os apps, nessa ordem. */
+    (function () {
+      var id = (new URLSearchParams(location.search).get('caso') || 'C001').toUpperCase();
+      var caso = (window.SOMBRA_CIBER || []).filter(function (c) { return c.id === id && c.pronto; })[0];
+      if (!caso) { location.replace('./'); return; }
+      var apps = ['tecmail', 'terminal', 'arquivos', 'wireshark', 'nmap', 'whois', 'virustotal', 'splunk', 'john', 'hibp', 'cyberchef', 'fichas', 'tux', 'relatorio'];
+      var lista = ['dados/caso-' + id + '.js', 'js/tecos.js'].concat(apps.map(function (a) { return 'js/apps/' + a + '.js'; }));
+      var faltam = lista.length;
+      lista.forEach(function (src) {
+        var s = document.createElement('script');
+        s.src = src; s.async = false;
+        s.onload = function () { if (--faltam === 0) window.TecOS.iniciar(); };
+        s.onerror = function () { document.getElementById('boot-log').textContent = 'Erro: não foi possível carregar ' + src; };
+        document.body.appendChild(s);
+      });
+    })();
+  </script>
+</body>
+</html>
