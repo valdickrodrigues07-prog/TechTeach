@@ -64,16 +64,16 @@
 
       <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
-          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i>
-          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i>
-          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i>
-          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i>
+          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i><span>Investigação</span><i>✦</i>
+          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i><span>Investigação</span><i>✦</i>
+          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i><span>Investigação</span><i>✦</i>
+          <span>Digitação</span><i>✦</i><span>Programação</span><i>✦</i><span>Hardware</span><i>✦</i><span>English</span><i>✦</i><span>Investigação</span><i>✦</i>
         </div>
       </div>
 
       <div class="section-head">
         <h2>Jogos disponíveis</h2>
-        <span class="hint">Atalhos: <kbd>1</kbd>–<kbd>4</kbd> seleciona · <kbd>Esc</kbd> limpa</span>
+        <span class="hint">Atalhos: <kbd>1</kbd>–<kbd>5</kbd> seleciona · <kbd>Esc</kbd> limpa</span>
       </div>
 
       <section class="games" aria-label="Lista de jogos">
@@ -183,6 +183,93 @@
           <svg class="cloud-art art" viewBox="0 0 180 110" aria-hidden="true">
             <path d="M40 83 C18 83 12 67 19 53 C24 42 36 38 48 42 C52 20 71 10 91 16 C105 20 114 31 116 45 C139 35 161 51 160 70 C159 80 149 87 136 87 Z" fill="none" stroke="#f2c5e8" stroke-width="4" stroke-linecap="round"/>
           </svg>
+        </article>
+
+        <!-- SOMBRA DE DÚVIDA: cidade noturna, chuva, relâmpago e cartaz de procurado.
+             Quando o site do jogo estiver no ar: tire aria-disabled do botão e ponha o link em GAME_LINKS (script.js). -->
+        <article class="game-card noir" data-card="sombradeduvida" tabindex="0" style="--i:4">
+          <div class="card-bg" aria-hidden="true">
+            <div class="noir-moon"></div>
+            <div class="noir-clouds"></div>
+            <svg class="noir-bolt" viewBox="0 0 60 140"><path d="M38 0 L22 52 L34 54 L14 140 L46 44 L32 42 L44 0 Z" fill="#dfe9ff"/></svg>
+            <svg class="noir-city" viewBox="0 0 1100 260" preserveAspectRatio="xMidYMax slice">
+              <defs>
+                <pattern id="sd-win" width="48" height="36" patternUnits="userSpaceOnUse">
+                  <rect x="4" y="6" width="5" height="8" fill="#f2c46b" opacity=".85"/>
+                  <rect x="16" y="6" width="5" height="8" fill="#f2c46b" opacity=".12"/>
+                  <rect x="28" y="6" width="5" height="8" fill="#f2c46b" opacity=".5"/>
+                  <rect x="40" y="6" width="5" height="8" fill="#f2c46b" opacity=".08"/>
+                  <rect x="4" y="24" width="5" height="8" fill="#f2c46b" opacity=".1"/>
+                  <rect x="16" y="24" width="5" height="8" fill="#9fc0e8" opacity=".55"/>
+                  <rect x="28" y="24" width="5" height="8" fill="#f2c46b" opacity=".08"/>
+                  <rect x="40" y="24" width="5" height="8" fill="#f2c46b" opacity=".7"/>
+                </pattern>
+                <pattern id="sd-win-far" width="30" height="26" patternUnits="userSpaceOnUse">
+                  <rect x="4" y="5" width="3" height="5" fill="#cfd9ea" opacity=".35"/>
+                  <rect x="14" y="5" width="3" height="5" fill="#cfd9ea" opacity=".06"/>
+                  <rect x="22" y="16" width="3" height="5" fill="#f2c46b" opacity=".3"/>
+                </pattern>
+              </defs>
+              <g class="city-far">
+                <path d="M0 260 V150 H40 V120 H70 V140 H110 V90 H130 V70 H150 V90 H170 V130 H220 V100 H260 V60 H268 V40 H276 V60 H290 V110 H340 V140 H380 V80 H420 V130 H470 V95 H520 V150 H560 V110 H590 V75 H600 V50 H610 V75 H640 V125 H700 V90 H740 V140 H790 V70 H830 V115 H880 V95 H920 V60 H930 V30 H940 V60 H960 V130 H1010 V100 H1060 V140 H1100 V260 Z" fill="#1c2739"/>
+                <path d="M0 260 V150 H40 V120 H70 V140 H110 V90 H130 V70 H150 V90 H170 V130 H220 V100 H260 V60 H268 V40 H276 V60 H290 V110 H340 V140 H380 V80 H420 V130 H470 V95 H520 V150 H560 V110 H590 V75 H600 V50 H610 V75 H640 V125 H700 V90 H740 V140 H790 V70 H830 V115 H880 V95 H920 V60 H930 V30 H940 V60 H960 V130 H1010 V100 H1060 V140 H1100 V260 Z" fill="url(#sd-win-far)"/>
+                <circle class="air-light" cx="935" cy="30" r="3.5" fill="#ff4d4d"/>
+                <circle class="air-light l2" cx="272" cy="40" r="3" fill="#ff4d4d"/>
+              </g>
+              <g class="city-near">
+                <path d="M0 260 V190 H50 V160 H95 V200 H130 V140 H150 V125 H185 V140 H200 V180 H250 V150 H300 V195 H340 V170 H360 V120 H372 V95 H384 V120 H400 V175 H450 V205 H490 V160 H540 V185 H580 V135 H630 V180 H680 V150 H700 V110 H720 V150 H760 V190 H800 V160 H850 V130 H870 V100 H880 V130 H900 V175 H950 V145 H1000 V185 H1050 V165 H1100 V260 Z" fill="#0a0f18"/>
+                <path d="M0 260 V190 H50 V160 H95 V200 H130 V140 H150 V125 H185 V140 H200 V180 H250 V150 H300 V195 H340 V170 H360 V120 H372 V95 H384 V120 H400 V175 H450 V205 H490 V160 H540 V185 H580 V135 H630 V180 H680 V150 H700 V110 H720 V150 H760 V190 H800 V160 H850 V130 H870 V100 H880 V130 H900 V175 H950 V145 H1000 V185 H1050 V165 H1100 V260 Z" fill="url(#sd-win)" opacity=".6"/>
+                <rect class="flick f1" x="137" y="152" width="6" height="9" fill="#f2c46b"/>
+                <rect class="flick f2" x="365" y="132" width="6" height="9" fill="#f2c46b"/>
+                <rect class="flick f3" x="706" y="122" width="6" height="9" fill="#9fc0e8"/>
+                <rect class="flick f4" x="858" y="142" width="6" height="9" fill="#f2c46b"/>
+                <rect class="flick f5" x="596" y="148" width="6" height="9" fill="#f2c46b"/>
+              </g>
+            </svg>
+            <div class="noir-fog"></div>
+            <div class="noir-puddle"></div>
+            <div class="noir-siren"></div>
+            <div class="noir-rain far"></div>
+            <div class="noir-rain near"></div>
+            <div class="noir-flash"></div>
+          </div>
+
+          <div class="card-top"><span class="category">Investigação</span><span class="status soon">Em breve</span><span class="index">05</span></div>
+          <h3>Sombra de <span class="neon">Dúvida</span></h3>
+          <p>Na cidade onde a chuva nunca para, todo mundo esconde algo. Junte as pistas, interrogue os suspeitos e desconfie até de quem conta a história.</p>
+          <a class="launch case-launch" href="/TechTeach/SombraDeDuvida/" data-game="sombradeduvida" data-name="Sombra de Dúvida" aria-disabled="true" aria-label="Abrir o caso Sombra de Dúvida">
+            <span class="case-edge" aria-hidden="true"></span>
+            <span class="case-back" aria-hidden="true"><span class="case-tab">CASO Nº 001</span></span>
+            <span class="case-paper" aria-hidden="true">
+              <span class="paper-photo"></span>
+              <span class="paper-lines"><i></i><i></i><i></i></span>
+              <span class="paper-print"></span>
+            </span>
+            <span class="case-front" aria-hidden="true">
+              <span class="case-label">Abrir o caso</span><span class="arrow">→</span>
+              <span class="case-stamp">Confidencial</span>
+            </span>
+          </a>
+
+          <div class="wanted" aria-hidden="true">
+            <span class="wanted-pin"></span>
+            <span class="wanted-title">Procurado</span>
+            <span class="wanted-photo">
+              <svg viewBox="0 0 100 100">
+                <defs><radialGradient id="sd-spot" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#6d6a62"/><stop offset="1" stop-color="#26241f"/></radialGradient></defs>
+                <rect width="100" height="100" fill="url(#sd-spot)"/>
+                <path d="M10 100 C14 80 30 71 50 71 C70 71 86 80 90 100 Z" fill="#111"/>
+                <path d="M30 76 L40 63 L50 86 L60 63 L70 76 L58 100 H42 Z" fill="#1c1c1c"/>
+                <ellipse cx="50" cy="50" rx="15" ry="18" fill="#111"/>
+                <path d="M34 39 Q35 19 50 18 Q65 19 66 39 Z" fill="#111"/>
+                <rect x="34" y="33" width="32" height="4" fill="#2e2b26"/>
+                <path d="M18 40 Q50 31 82 40 Q50 47 18 40 Z" fill="#0d0d0d"/>
+                <text x="50" y="65" text-anchor="middle" font-size="22" font-weight="700" fill="#e9dcbc" font-family="monospace">?</text>
+              </svg>
+            </span>
+            <span class="wanted-name">Identidade: desconhecida</span>
+            <span class="wanted-reward"><small>Recompensa</small>A verdade</span>
+          </div>
         </article>
       </section>
     </main>

@@ -249,6 +249,11 @@ kbd {
   --lift: 18px;
   border-color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+  /* sem color-mix (Chrome 110 ou mais antigo, comum no Windows 7): mesma sombra sem o brilho */
+  box-shadow:
+    1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge),
+    5px 5px 0 var(--edge), 6px 6px 0 var(--edge), 7px 7px 0 var(--edge), 8px 8px 0 var(--edge),
+    9px 9px 0 var(--edge), 10px 10px 0 var(--edge), 18px 24px 30px rgba(13, 8, 19, .45);
   box-shadow:
     1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge),
     5px 5px 0 var(--edge), 6px 6px 0 var(--edge), 7px 7px 0 var(--edge), 8px 8px 0 var(--edge),
@@ -258,6 +263,11 @@ kbd {
 .game-card.tilting { transition: transform .08s linear, border-color .22s ease, box-shadow .25s ease; }
 .game-card.selected {
   border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge),
+    5px 5px 0 var(--edge), 6px 6px 0 var(--edge), 7px 7px 0 var(--edge), 8px 8px 0 var(--edge),
+    16px 20px 0 rgba(13,8,19,.3);
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent),
     1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge),
@@ -422,6 +432,235 @@ kbd {
 .cloud-art { position: absolute; right: 16px; bottom: 17px; width: 138px; height: 91px; opacity: .3; pointer-events: none; transform: translateZ(35px); animation: drift 7s ease-in-out infinite; }
 @keyframes drift { 50% { translate: -14px -6px; } }
 
+/* ==========================================================
+   SOMBRA DE DÚVIDA — cidade noturna, chuva, relâmpago e procurado
+   ========================================================== */
+.noir {
+  --accent: #9fc0e8; --edge: #1a2232;
+  --amber: #f2c46b; --stamp: #b8332c;
+  grid-column: 1 / -1; min-height: 370px;
+}
+.noir .card-bg {
+  background:
+    radial-gradient(300px circle at var(--pointer-x) var(--pointer-y), rgba(159,192,232,.13), transparent 70%),
+    linear-gradient(180deg, #070b12 0%, #0e1624 42%, #18202f 74%, #0b1018 100%);
+}
+.noir .card-bg::before { content: none; }
+.noir .card-bg > * { position: absolute; pointer-events: none; }
+
+/* Lua e nuvens */
+.noir-moon {
+  width: 78px; height: 78px; top: 26px; right: 38%; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #f6f1e2, #d2cbb6 58%, #a39d8a);
+  box-shadow: 0 0 42px 12px rgba(232,226,204,.16), 0 0 130px 46px rgba(159,192,232,.10);
+  opacity: .82;
+}
+.noir-clouds {
+  inset: 0 -30% auto -30%; height: 160px;
+  background:
+    radial-gradient(ellipse 160px 30px at 58% 70px, rgba(26,35,52,.95), transparent 70%),
+    radial-gradient(ellipse 220px 34px at 38% 44px, rgba(22,30,46,.9), transparent 70%),
+    radial-gradient(ellipse 260px 40px at 80% 34px, rgba(20,28,42,.85), transparent 70%),
+    radial-gradient(ellipse 200px 26px at 15% 90px, rgba(24,32,48,.8), transparent 70%);
+  animation: sd-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes sd-drift { to { transform: translateX(9%); } }
+
+/* Relâmpago: o raio e o clarão piscam juntos */
+.noir-bolt { width: 34px; height: 80px; top: 6px; left: 52%; opacity: 0; filter: drop-shadow(0 0 8px #b9ccff); animation: sd-bolt 11s infinite; }
+@keyframes sd-bolt { 0%, 88.9%, 92%, 100% { opacity: 0; } 89%, 91.5% { opacity: 1; } 90% { opacity: .15; } }
+.noir-flash {
+  inset: 0; opacity: 0;
+  background: radial-gradient(ellipse at 55% 0%, rgba(214,228,255,.6), rgba(160,190,240,.16) 55%, transparent 80%);
+  animation: sd-flash 11s infinite;
+}
+@keyframes sd-flash { 0%, 88.9%, 100% { opacity: 0; } 89% { opacity: .95; } 90% { opacity: .15; } 91.5% { opacity: .75; } 94% { opacity: 0; } }
+
+/* Prédios em duas camadas, janelas que piscam e luz de aviação */
+.noir-city { left: 0; bottom: 0; width: 100%; height: 72%; }
+.city-far { opacity: .9; }
+.air-light { animation: sd-air 2.2s steps(1) infinite; }
+.air-light.l2 { animation-delay: -1.1s; }
+@keyframes sd-air { 50% { opacity: .15; } }
+.flick { opacity: .9; animation: sd-flick 7s steps(1) infinite; }
+.flick.f2 { animation-duration: 5.3s; animation-delay: -2s; }
+.flick.f3 { animation-duration: 9s; animation-delay: -4s; }
+.flick.f4 { animation-duration: 6.1s; animation-delay: -1s; }
+.flick.f5 { animation-duration: 8.4s; animation-delay: -6s; }
+@keyframes sd-flick { 0%, 100% { opacity: .9; } 40% { opacity: .05; } 43% { opacity: .9; } 45% { opacity: .05; } 70% { opacity: .9; } }
+
+/* Neblina, poça com reflexo e sirene ao passar o mouse */
+.noir-fog {
+  left: -20%; right: -20%; bottom: 22px; height: 90px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(140,160,190,.18), transparent 70%);
+  animation: sd-drift 18s ease-in-out infinite alternate-reverse;
+}
+.noir-puddle {
+  left: 0; right: 0; bottom: 0; height: 30px;
+  background:
+    repeating-linear-gradient(to bottom, rgba(159,192,232,.10) 0 1px, transparent 1px 5px),
+    linear-gradient(to bottom, rgba(242,196,107,.10), rgba(8,12,18,.9));
+}
+.noir-siren {
+  left: -10%; bottom: -40px; width: 60%; height: 120px; opacity: 0;
+  background: radial-gradient(ellipse at 30% 100%, rgba(255,60,60,.5), transparent 65%);
+  transition: opacity .4s ease;
+}
+.noir:hover .noir-siren { opacity: .35; animation: sd-siren 1.1s steps(1) infinite; }
+@keyframes sd-siren { 50% { background: radial-gradient(ellipse at 30% 100%, rgba(70,120,255,.55), transparent 65%); } }
+
+/* Chuva: duas camadas. A inclinação já vem desenhada no ladrilho (sem rotate),
+   e a camada anda exatamente 1 ladrilho na direção da gota: fica contínua e
+   só um pouco maior que o card, o que pesa bem menos em PC sem placa de vídeo. */
+.noir-rain {
+  top: -280px; left: 0; right: -60px; bottom: 0; will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='280'%3E%3Cg stroke='rgba(190,212,240,.55)' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M14 10l-4 19M50 96l-3 15M33 170l-4 20M8 238l-3 16M44 30l-3 12'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 60px 280px;
+  animation: sd-rain .7s linear infinite;
+}
+.noir-rain.near {
+  top: -420px; right: -90px; opacity: .55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='420'%3E%3Cg stroke='rgba(210,226,250,.6)' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M30 20l-7 32M76 190l-6 28M52 320l-7 34'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 90px 420px;
+  animation: sd-rain-near .5s linear infinite;
+}
+@keyframes sd-rain { to { transform: translate(-60px, 280px); } }
+@keyframes sd-rain-near { to { transform: translate(-90px, 420px); } }
+.noir:hover .noir-rain.far { animation-duration: .45s; }
+.noir:hover .noir-rain.near { opacity: .8; animation-duration: .32s; }
+
+/* Texto do card */
+.noir .category { color: #9fb0c6; }
+.noir p { max-width: 430px; color: #c3cedc; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.noir h3 { text-shadow: 2px 2px 0 #1a2232, 3px 3px 0 #1a2232, 5px 6px 0 rgba(0,0,0,.6); }
+.neon {
+  color: var(--amber);
+  text-shadow: 0 0 6px rgba(242,196,107,.7), 0 0 22px rgba(242,196,107,.45), 3px 3px 0 #3b2a0e;
+  animation: sd-neon 6s steps(1) infinite;
+}
+@keyframes sd-neon { 0%, 100% { opacity: 1; } 71% { opacity: .35; } 72% { opacity: 1; } 74% { opacity: .5; } 75% { opacity: 1; } }
+
+/* ---------- Botão: pasta do caso ---------- */
+.case-launch {
+  display: block; width: 280px; min-width: 0; height: 98px; min-height: 0; padding: 0;
+  border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important;
+  perspective: 600px; color: #22170a; cursor: pointer;
+}
+.case-launch:hover, .case-launch:active { transform: translateZ(60px); box-shadow: none !important; }
+.case-launch[aria-disabled="true"] { cursor: pointer; }
+.case-launch > span { position: absolute; transition: transform .22s cubic-bezier(.3,.8,.3,1.4); }
+.case-edge, .case-back { left: 0; right: 0; top: 18px; bottom: 0; border: 2px solid var(--ink); border-radius: 4px 10px 10px 10px; }
+.case-edge { translate: 6px 7px; background: #3a2b14; box-shadow: 4px 6px 0 rgba(0,0,0,.5); }
+.case-back { background: #a5824a; }
+.case-tab {
+  position: absolute; left: -2px; top: -20px; height: 22px; padding: 0 12px;
+  display: flex; align-items: center;
+  border: 2px solid var(--ink); border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: #a5824a; font: 700 9.5px var(--mono); letter-spacing: .14em;
+}
+.case-paper {
+  left: 16px; right: 24px; top: 24px; height: 58px; display: flex; align-items: center; gap: 9px; padding: 0 9px;
+  border: 2px solid var(--ink); border-radius: 3px; background: #efe7d3;
+}
+.paper-photo { width: 30px; height: 34px; flex: none; border: 1.5px solid var(--ink); background: radial-gradient(circle at 50% 38%, #8a8578 0 7px, #2a2823 8px); align-self: flex-start; margin-top: 5px; }
+.paper-lines { display: flex; flex-direction: column; gap: 4px; flex: 1; align-self: flex-start; margin-top: 7px; }
+.paper-lines i { display: block; height: 3px; border-radius: 2px; background: #9d9380; }
+.paper-lines i:nth-child(2) { width: 70%; }
+.paper-lines i:nth-child(3) { width: 45%; background: var(--stamp); }
+.paper-print {
+  width: 22px; height: 26px; flex: none; align-self: flex-start; margin-top: 5px; border-radius: 50% 50% 45% 45%; opacity: .55;
+  background: repeating-radial-gradient(ellipse at 50% 60%, transparent 0 2px, #4a4236 2px 3px);
+}
+.case-front {
+  left: 0; right: 0; top: 36px; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 0 18px;
+  border: 2px solid var(--ink); border-radius: 3px 10px 10px 10px;
+  background: linear-gradient(180deg, #dcbb76, #c39a53);
+  font: 700 14px var(--mono); transform-origin: 50% 100%;
+}
+.case-front::before { /* gotas escorrendo na pasta */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: .35;
+  background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(90,62,20,.35) 22px 23px, transparent 23px 41px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 80%); mask-image: linear-gradient(to bottom, #000, transparent 80%);
+}
+.case-label, .case-front .arrow { position: relative; }
+.case-stamp {
+  position: absolute; right: 12px; top: -10px; padding: 2px 7px;
+  border: 2px solid var(--stamp); border-radius: 3px; background: rgba(239,231,211,.85);
+  color: var(--stamp); font: 800 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  rotate: -9deg; opacity: .92;
+}
+/* hover: a pasta abre, o papel do caso sobe e o carimbo bate */
+.case-launch:hover .case-front, .case-launch:focus-visible .case-front { transform: rotateX(-22deg) translateY(2px); }
+.case-launch:hover .case-paper, .case-launch:focus-visible .case-paper { transform: translateY(-24px) rotate(-2.5deg); }
+.case-launch:hover .case-back, .case-launch:hover .case-edge { transform: translate(-1px, -2px); }
+.case-launch:hover .case-stamp { animation: sd-stamp .35s cubic-bezier(.2,.9,.3,1.3); }
+.case-launch:hover .arrow { transform: translateX(5px); }
+@keyframes sd-stamp { from { transform: scale(1.9); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } to { transform: scale(1); } }
+.case-launch:active > span:not(.case-edge) { transform: translate(5px, 6px); transition-duration: .06s; }
+.case-launch:focus-visible { outline: 3px solid #fff; outline-offset: 8px; }
+
+/* ---------- Cartaz de procurado ---------- */
+.wanted {
+  position: absolute; z-index: 2; top: 34px; right: 7%; width: 182px; padding: 16px 14px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background:
+    radial-gradient(ellipse at 20% 85%, rgba(120,86,40,.35), transparent 45%),
+    radial-gradient(ellipse at 85% 15%, rgba(120,86,40,.25), transparent 40%),
+    linear-gradient(170deg, #e5d6b0, #cdb98a);
+  color: #2a1e10; font-family: var(--mono); text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 100%, 80% 95%, 66% 100%, 50% 96%, 34% 100%, 18% 95%, 6% 100%, 0 95%);
+  transform: translateZ(40px); rotate: 4deg; transform-origin: 50% 0;
+  animation: sd-sway 7s ease-in-out infinite;
+  pointer-events: none;
+}
+/* clarão do relâmpago no cartaz: camada por cima que só muda de opacidade
+   (filter animado obrigaria o navegador a redesenhar o cartaz a cada quadro) */
+.wanted::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; opacity: 0;
+  background: linear-gradient(170deg, rgba(235,242,255,.55), rgba(200,215,255,.2));
+  animation: sd-flash 11s infinite;
+}
+.wanted::after { /* papel molhado pela chuva */
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(95deg, transparent 0 14px, rgba(70,50,20,.12) 14px 16px, transparent 16px 31px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60%); mask-image: linear-gradient(to bottom, transparent, #000 60%);
+}
+@keyframes sd-sway { 0%, 100% { rotate: 4deg; } 50% { rotate: 1.5deg; } }
+.noir:hover .wanted { animation-duration: 2.4s; }
+.wanted-pin {
+  position: absolute; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a80, var(--stamp) 60%, #5a120e);
+  box-shadow: 1px 2px 2px rgba(0,0,0,.5);
+}
+.wanted-title { margin-top: 6px; font: 800 24px var(--display); letter-spacing: .08em; text-transform: uppercase; line-height: 1; }
+.wanted-photo { display: block; width: 112px; height: 112px; border: 3px solid #2a1e10; }
+.wanted-photo svg { display: block; width: 100%; height: 100%; }
+.wanted-name { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.wanted-reward { display: flex; flex-direction: column; font: 800 17px var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--stamp); line-height: 1.05; }
+.wanted-reward small { font: 600 8.5px var(--mono); letter-spacing: .2em; color: #2a1e10; }
+
+/* Card fora da tela: as animações dele param (o script põe .offscreen) */
+.noir.offscreen .card-bg *, .noir.offscreen .wanted, .noir.offscreen .wanted::before, .noir.offscreen .neon { animation-play-state: paused !important; }
+
+/* ==========================================================
+   MODO LEVE — ligado sozinho pelo script em PCs fracos
+   (ex.: i3 antigo com vídeo integrado). Mantém o visual,
+   corta o que mais custa: movimento contínuo e efeitos de fundo.
+   Forçar: ?leve=1 liga, ?leve=0 desliga.
+   ========================================================== */
+.lite .floor::before, .lite .stars { animation: none; }
+.lite .orb, .lite .stars { transition: none; transform: none; }
+.lite body::before { display: none; }
+.lite .ticker-track { animation-duration: 40s; }
+.lite .noir-rain.near { display: none; }
+/* chuva em "câmera antiga": 12 quadros por segundo em vez de 60 */
+.lite .noir-rain.far { animation: sd-rain .8s steps(10) infinite; }
+.lite .noir:hover .noir-rain.far { animation-duration: .8s; }
+.lite .noir-clouds, .lite .noir-fog, .lite .flick, .lite .air-light,
+.lite .wanted, .lite .neon, .lite .noir:hover .noir-siren { animation: none; }
+.lite .cloud-art, .lite .cloud-launch .btn-top { animation: none; }
+
 /* ---------- Rodapé e aviso ---------- */
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 0 26px; border-top: 1px solid rgba(226, 207, 239, .18); color: #a895b8; font: 10px var(--mono); letter-spacing: .045em; }
 .footer strong { color: #e0d2e9; font-weight: 500; }
@@ -446,9 +685,15 @@ kbd {
   .term-launch { width: 262px; }
   .term-body { font-size: 12px; }
   .shape-launch { width: 250px; min-width: 250px; height: 98px; min-height: 98px; }
+  .noir { min-height: 340px; }
+  .noir-moon { top: 12px; right: 54px; width: 38px; height: 38px; }
+  .case-launch { width: 262px; }
   .section-head { align-items: start; flex-direction: column; gap: 7px; }
   .section-head .hint { display: none; }
   .footer { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
+@media (max-width: 860px) {
+  .wanted { display: none; }
 }
 @media (hover: none) {
   .game-card { transform: none; }

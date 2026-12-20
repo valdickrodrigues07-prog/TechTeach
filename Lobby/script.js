@@ -4,6 +4,8 @@ const GAME_LINKS = {
   teachtux: "https://valdickrodrigues07-prog.github.io/TechTeach/Programmer/",
   mounthard: "https://valdickrodrigues07-prog.github.io/TechTeach/MountHard/",
   farheavens: "https://valdickrodrigues07-prog.github.io/TechTeach/FarHeavens/"
+  // sombradeduvida: "https://valdickrodrigues07-prog.github.io/TechTeach/SombraDeDuvida/"
+  // ↑ ative quando o site do jogo estiver no ar e tire aria-disabled do botão no index.html
 };
 
 const notice = document.getElementById('notice');
@@ -121,7 +123,7 @@ document.querySelectorAll('[data-game]').forEach(link => {
     const destination = GAME_LINKS[link.dataset.game];
     if (!destination) {
       event.preventDefault();
-      const name = link.textContent.trim().replace(/^Jogar\s*/, '').replace(/\s*→$/, '');
+      const name = link.dataset.name || link.textContent.trim().replace(/^Jogar\s*/, '').replace(/\s*→$/, '');
       showNotice(`${name} chega em breve. Fique de olho!`);
       return;
     }
@@ -170,7 +172,8 @@ if (finePointer && !reduceMotion) {
     ['digitação', 'var(--yellow)'],
     ['programação', 'var(--teal)'],
     ['hardware', 'var(--purple)'],
-    ['inglês', 'var(--pink)']
+    ['inglês', 'var(--pink)'],
+    ['investigação', '#9fc0e8']
   ];
   if (reduceMotion) { el.textContent = 'tecnologia'; return; }
   let w = 0, i = words[0][0].length, deleting = true;
