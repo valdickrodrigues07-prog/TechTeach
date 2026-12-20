@@ -449,7 +449,7 @@ const TecoRPG = (() => {
       menuOn(false);
       box.className = 'b-box arena';
       box.innerHTML = '<canvas id="b-cv" aria-label="Arena da batalha: desvie dos ataques"></canvas><p class="b-help">Desvie com as setas, WASD ou arrastando o dedo na arena.</p>';
-      const cv = $('#b-cv', box), g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cv = $('#b-cv', box), g = cv.getContext('2d'), dpr = window.ModoLeve && ModoLeve.ativo ? 1 : Math.min(2, window.devicePixelRatio || 1);
       cv.width = AW * dpr; cv.height = AH * dpr; g.scale(dpr, dpr);
       const alma = { x: AW / 2, y: AH * .75, r: 6 };
       let alvo = null, inv = 0, balas = [];

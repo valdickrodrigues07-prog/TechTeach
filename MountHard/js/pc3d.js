@@ -24,9 +24,10 @@ const PC3D = (() => {
     const reduz = MH.reduceMotion;
 
     /* ---------- cena ---------- */
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    const leve = !!(window.ModoLeve && window.ModoLeve.ativo); /* Modo leve: sem antialias, 1 pixel por pixel e sem sombras */
+    const renderer = new THREE.WebGLRenderer({ antialias: !leve, powerPreference: leve ? 'low-power' : 'high-performance' });
+    renderer.setPixelRatio(leve ? 1 : Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = !leve;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;

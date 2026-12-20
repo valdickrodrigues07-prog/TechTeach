@@ -245,7 +245,7 @@ buildPg();buildPal();markLv();fit();reset()
 function reset(){tx=S0[0];ty=S0[1];td=S0[2];oth=O0?{x:O0[0],y:O0[1],d:O0[2]}:null;who=0;Lt=Tm.map(r=>r.map(()=>0));an=null;pt=[];run=0;stk=[];ops=0;hl=null;won=0;$('#nl').hidden=true;$('#go').textContent='Rodar';say('');paintSl();kick()}
 function fit(){
 const r=cv.getBoundingClientRect();if(!r.width)return;
-const d=Math.min(devicePixelRatio||1,2);W=r.width;Hh=r.height;cv.width=W*d|0;cv.height=Hh*d|0;cx.setTransform(d,0,0,d,0,0);
+const d=window.ModoLeve&&ModoLeve.ativo?1:Math.min(devicePixelRatio||1,2);W=r.width;Hh=r.height;cv.width=W*d|0;cv.height=Hh*d|0;cx.setTransform(d,0,0,d,0,0);
 u=Math.min(W*.92/(gx+gy),Hh*.9/((gx+gy)/2+hx*.55+1.5));ox=W/2-(gx-gy)*u/2;oy=Hh*.95-((gx+gy-1)*u/2+.3*u);kick()
 }
 function nextOp(){
